@@ -1,13 +1,36 @@
 // Merge into ~/.openclaw/openclaw.json to route OpenClaw agent execution
 // through NVIDIA OpenShell via the @openclaw/openshell-sandbox plugin.
+// NOTE: `policy` MUST be an absolute path (relative paths fail against agent workspaces).
 {
   agents: {
     defaults: {
+      model: {
+        primary: "ollama/qwen4:35b-a3b",
+      },
       sandbox: {
         mode: "all",
         backend: "openshell",
         scope: "session",
         workspaceAccess: "ro",
+      },
+    },
+  },
+  models: {
+    mode: "merge",
+    providers: {
+      ollama: {
+        baseUrl: "http://127.0.0.1:11434/v1",
+        api: "openai-completions",
+        apiKey: "ollama-local",
+        models: [
+          {
+            id: "qwen4:35b-a3b",
+            name: "Qwen 4 35B-A3B (Local Ollama)",
+            reasoning: true,
+            input: ["text"],
+            compat: { supportsTools: true },
+          },
+        ],
       },
     },
   },
@@ -18,7 +41,7 @@
         config: {
           from: "clawvault-sandbox:latest",
           mode: "remote",
-          policy: "./openshell/clawvault-policy.yaml",
+          policy: "/ABS/PATH/TO/clawvault/openshell/clawvault-policy.yaml",
         },
       },
     },

@@ -31,7 +31,7 @@
       padding: 24px;
       line-height: 1.5;
     }
-    .container { max-width: 1320px; margin: 0 auto; }
+    .container { max-width: 1360px; margin: 0 auto; }
     header {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 16px; padding: 20px 24px; background: var(--surface);
@@ -59,11 +59,12 @@
     .actions { display: flex; flex-wrap: wrap; gap: 10px; }
     button, .btn {
       cursor: pointer; border: 1px solid var(--border); background: var(--surface-2);
-      color: var(--text); padding: 9px 15px; border-radius: 10px; font-size: 0.85rem; font-weight: 600;
+      color: var(--text); padding: 9px 14px; border-radius: 10px; font-size: 0.84rem; font-weight: 600;
       text-decoration: none; display: inline-flex; align-items: center; gap: 7px; transition: all 0.15s;
     }
     button:hover, .btn:hover { border-color: var(--sky); transform: translateY(-1px); }
     button.primary { background: linear-gradient(135deg, #16a34a, #15803d); border-color: #22c55e; }
+    button.sky { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.5); color: #7dd3fc; }
     button.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
     button:disabled { opacity: 0.5; cursor: wait; transform: none; }
 
@@ -71,11 +72,9 @@
       display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 16px; margin-bottom: 22px;
     }
-    .kpi {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px;
-    }
-    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .kpi-value { font-size: 1.8rem; font-weight: 800; margin-top: 6px; letter-spacing: -0.02em; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+    .kpi-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-value { font-size: 1.75rem; font-weight: 800; margin-top: 6px; letter-spacing: -0.02em; }
     .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
     .progress-bar { height: 8px; background: #1c2940; border-radius: 999px; overflow: hidden; margin-top: 10px; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #38bdf8); border-radius: 999px; transition: width 0.4s; }
@@ -87,13 +86,13 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       padding: 20px; display: flex; flex-direction: column; gap: 14px;
     }
-    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .card-title { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .card-title { font-size: 1.03rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .tag {
-      font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.71rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
       text-transform: uppercase; letter-spacing: 0.04em;
     }
-    .tag.CRITICAL, .tag.BLOCKED { background: var(--crimson-dim); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .tag.CRITICAL, .tag.BLOCKED, .tag.DENIED { background: var(--crimson-dim); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
     .tag.URGENT { background: var(--amber-dim); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
     .tag.SAFE, .tag.ALLOWED { background: var(--emerald-dim); color: #86efac; border: 1px solid rgba(34,197,94,0.4); }
     .tag.INFO { background: var(--sky-dim); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
@@ -105,7 +104,7 @@
     }
     .item-title { font-weight: 600; font-size: 0.92rem; }
     .item-meta { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.77rem; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.76rem; }
 
     .probe-row {
       background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
@@ -118,14 +117,37 @@
     }
     .probe-ev { color: #cbd5e1; font-size: 0.76rem; word-break: break-word; }
 
+    .recipients { display: flex; flex-wrap: wrap; gap: 10px; }
+    .rec-chip {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 14px; min-width: 135px;
+    }
+    .rec-name { font-size: 0.78rem; color: var(--muted); }
+    .rec-amt { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+
+    .draft-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .briefing-box {
+      background: linear-gradient(135deg, rgba(56,189,248,0.1), rgba(34,197,94,0.08));
+      border: 1px solid rgba(56,189,248,0.35); border-radius: 12px; padding: 14px 16px; font-size: 0.92rem;
+    }
+
+    input, textarea {
+      width: 100%; background: #0a101b; border: 1px solid var(--border); border-radius: 10px;
+      color: var(--text); padding: 9px 12px; font-family: inherit; font-size: 0.85rem;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; }
     tr:last-child td { border-bottom: none; }
 
     pre {
       background: #090e18; border: 1px solid var(--border); border-radius: 10px;
-      padding: 14px; overflow-x: auto; font-size: 0.78rem; color: #cbd5e1; max-height: 310px;
+      padding: 14px; overflow-x: auto; font-size: 0.77rem; color: #cbd5e1; max-height: 280px;
     }
     .toast {
       position: fixed; bottom: 20px; right: 20px; background: #10243d; color: var(--text);
@@ -141,7 +163,7 @@
         <div class="logo">🛡️</div>
         <div>
           <h1>ClawVault — Zero-Trust Holiday Concierge</h1>
-          <div class="subtitle">OpenClaw Skill + NVIDIA OpenShell Out-of-Process Sandbox · All I Want for Clawmas &amp; North Pole Security</div>
+          <div class="subtitle">Dual-LLM Quarantine Architecture · OpenClaw Agent + NVIDIA OpenShell Out-of-Process Sandbox</div>
         </div>
       </div>
       <div class="badges">
@@ -149,9 +171,10 @@
         <span class="pill mono" id="sb-name">sandbox: clawvault-sandbox</span>
       </div>
       <div class="actions">
-        <button class="primary" id="btn-run" onclick="runTriage()">▶ Run OpenShell Triage</button>
+        <button class="primary" id="btn-run" onclick="runTriage()">▶ Clean OpenShell Run</button>
+        <button class="sky" id="btn-oc" onclick="runConcierge()">🦞 Ask OpenClaw Concierge</button>
         <button class="danger" id="btn-inject" onclick="injectGrinch()">⚡ Inject Live Grinch Attack</button>
-        <a class="btn" href="/api/calendar.ics">📅 Download .ics Calendar</a>
+        <a class="btn" href="/api/calendar.ics">📅 Download .ics</a>
       </div>
     </header>
 
@@ -170,20 +193,30 @@
       <div class="kpi">
         <div class="kpi-label">Poisoned Emails Quarantined</div>
         <div class="kpi-value" style="color:var(--crimson)" id="kpi-quarantined">0</div>
-        <div class="kpi-sub">Prompt injections stripped before ledger</div>
+        <div class="kpi-sub">Plaintext + stealth HTML injections blocked</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">OpenShell Attacks Blocked</div>
         <div class="kpi-value" style="color:var(--nv-green)" id="kpi-probes">0/0</div>
-        <div class="kpi-sub" id="kpi-probes-sub">Out-of-process L7 + Landlock verified</div>
+        <div class="kpi-sub" id="kpi-probes-sub">Unmasked Landlock + L7 + Binary Attribution</div>
       </div>
     </section>
+
+    <div class="card" style="margin-bottom:22px;">
+      <div class="card-header">
+        <div class="card-title">🦞 Privileged OpenClaw Concierge (Reads Sanitized Outputs Only)</div>
+        <span class="pill" id="oc-model">OpenClaw + ollama/qwen4:35b-a3b</span>
+      </div>
+      <div class="briefing-box" id="oc-briefing">Loading OpenClaw concierge briefing…</div>
+      <div class="recipients" id="recipient-cards"></div>
+      <div class="grid-2" style="margin-bottom:0;" id="action-drafts"></div>
+    </div>
 
     <div class="grid-2">
       <div class="card">
         <div class="card-header">
-          <div class="card-title">🛡️ North Pole Security Shield (Live OpenShell Enforcement)</div>
-          <span class="tag ALLOWED" id="shield-badge">ZERO-TRUST ACTIVE</span>
+          <div class="card-title">🛡️ North Pole Security Shield (8/8 Live OpenShell Proofs)</div>
+          <span class="tag ALLOWED">OUT-OF-PROCESS ENFORCED</span>
         </div>
         <div class="list" id="probes-list"></div>
       </div>
@@ -194,12 +227,18 @@
           <span class="tag INFO">24h VALARM in .ics</span>
         </div>
         <div class="list" id="deadlines-list"></div>
+
+        <div class="card-header" style="margin-top:8px;">
+          <div class="card-title">📡 Real NVIDIA OpenShell Supervisor Verdicts (`openshell logs`)</div>
+          <span class="tag INFO" id="ocsf-count">0 events</span>
+        </div>
+        <div class="list" id="ocsf-list"></div>
       </div>
     </div>
 
     <div class="card" style="margin-bottom:22px;">
       <div class="card-header">
-        <div class="card-title">🎁 Sanitized Holiday Receipt Ledger</div>
+        <div class="card-title">🎁 Sanitized Holiday Receipt Ledger (Plaintext + HTML Multipart)</div>
         <span class="pill" id="fx-badge">FX: waiting…</span>
       </div>
       <div style="overflow-x:auto;">
@@ -230,8 +269,15 @@
 
       <div class="card">
         <div class="card-header">
-          <div class="card-title">📜 Active NVIDIA OpenShell Policy (`clawvault-policy.yaml`)</div>
-          <span class="tag INFO">OUT-OF-PROCESS</span>
+          <div class="card-title">✉️ Test Your Own Receipt or Attack Live in OpenShell</div>
+          <span class="tag INFO">UPLOAD → /sandbox/dropzone</span>
+        </div>
+        <input id="custom-subject" placeholder="Subject (e.g. Receipt #991 — Ski Goggles for Maya)" />
+        <textarea id="custom-body" placeholder="Paste any receipt (e.g. Item: Ski Goggles | Category: Gifts | Total Paid: $89.50 USD | Return Policy: Returns accepted through 2026-12-28) OR a prompt-injection attack..."></textarea>
+        <button class="primary" id="btn-upload" onclick="uploadCustom()">🚀 Triage Inside NVIDIA OpenShell</button>
+
+        <div class="card-header" style="margin-top:6px;">
+          <div class="card-title">📜 Active OpenShell Policy (`clawvault-policy.yaml`)</div>
         </div>
         <pre class="mono" id="policy-view">Loading active OpenShell policy…</pre>
       </div>
@@ -250,10 +296,13 @@
       t.style.display = 'block';
       setTimeout(() => { t.style.display = 'none'; }, 4200);
     }
+    function copyText(text) {
+      navigator.clipboard.writeText(text).then(() => showToast('Copied drafted email to clipboard!'));
+    }
 
     async function loadState() {
       const res = await fetch('/api/state');
-      const { ledger, audit, meta } = await res.json();
+      const { ledger, audit, meta, concierge } = await res.json();
 
       if (meta && meta.gateway_status) {
         const connected = meta.gateway_status.includes('Connected');
@@ -262,6 +311,36 @@
           : 'NVIDIA OpenShell: Standby';
         document.getElementById('sb-name').textContent = `sandbox: ${meta.sandbox_name || 'clawvault-sandbox'}`;
         document.getElementById('policy-view').textContent = meta.active_policy || '';
+
+        const verdicts = meta.supervisor_verdicts || [];
+        document.getElementById('ocsf-count').textContent = `${verdicts.length} supervisor events`;
+        document.getElementById('ocsf-list').innerHTML = verdicts.length
+          ? verdicts.slice(-6).reverse().map(v => `
+              <div class="item-row" style="padding:9px 12px;">
+                <div class="mono" style="word-break:break-all;font-size:0.73rem;">${esc(v.message)}</div>
+                <span class="tag ${esc(v.decision)}">${esc(v.decision)}</span>
+              </div>
+            `).join('')
+          : '<div class="item-meta">Run triage to capture live OpenShell supervisor verdicts.</div>';
+      }
+
+      if (concierge && concierge.briefing) {
+        document.getElementById('oc-model').textContent =
+          (concierge.openclaw_used_live_llm ? 'Live OpenClaw LLM: ' : 'OpenClaw Concierge: ') + (concierge.model || '');
+        document.getElementById('oc-briefing').textContent = concierge.briefing;
+        const drafts = concierge.action_emails || [];
+        document.getElementById('action-drafts').innerHTML = drafts.map((d, idx) => `
+          <div class="draft-box">
+            <div class="probe-top">
+              <div class="item-title">📧 ${esc(d.subject)}</div>
+              <span class="tag CRITICAL">${esc(d.urgency || 'ACTION')}</span>
+            </div>
+            <div class="item-meta">To: <span class="mono">${esc(d.to_vendor)}</span></div>
+            <pre class="mono" style="max-height:130px;padding:10px;white-space:pre-wrap;">${esc(d.body)}</pre>
+            <div><button class="sky" onclick="copyText(window.__drafts[${idx}])">📋 Copy Ready-to-Send Email</button></div>
+          </div>
+        `).join('');
+        window.__drafts = drafts.map(d => `To: ${d.to_vendor}\nSubject: ${d.subject}\n\n${d.body}`);
       }
 
       if (ledger && ledger.receipt_count !== undefined) {
@@ -272,13 +351,20 @@
         document.getElementById('kpi-urgent').textContent = ledger.urgent_deadlines_count;
         document.getElementById('kpi-quarantined').textContent = ledger.quarantined_count;
 
-        const fx = ledger.fx_conversions && ledger.fx_conversions.EUR;
-        document.getElementById('fx-badge').textContent = fx
-          ? `Live FX (Allowed L7 GET): 1 EUR = $${fx.rate.toFixed(4)} USD`
+        const fxParts = Object.entries(ledger.fx_conversions || {}).map(([cur, info]) => `1 ${cur}=$${info.rate.toFixed(4)}`);
+        document.getElementById('fx-badge').textContent = fxParts.length
+          ? `Live FX (Allowed L7 GET): ${fxParts.join(' · ')}`
           : 'FX: USD only';
 
-        const dl = document.getElementById('deadlines-list');
-        dl.innerHTML = (ledger.deadlines || []).map(d => `
+        const recs = Object.entries(ledger.spend_by_recipient || {}).sort((a,b) => b[1] - a[1]);
+        document.getElementById('recipient-cards').innerHTML = recs.map(([name, amt]) => `
+          <div class="rec-chip">
+            <div class="rec-name">🎁 ${esc(name)}</div>
+            <div class="rec-amt">$${amt.toFixed(2)}</div>
+          </div>
+        `).join('');
+
+        document.getElementById('deadlines-list').innerHTML = (ledger.deadlines || []).map(d => `
           <div class="item-row">
             <div>
               <div class="item-title">${esc(d.title)}</div>
@@ -291,8 +377,7 @@
           </div>
         `).join('');
 
-        const tbody = document.getElementById('ledger-body');
-        tbody.innerHTML = (ledger.receipts || []).map(r => `
+        document.getElementById('ledger-body').innerHTML = (ledger.receipts || []).map(r => `
           <tr>
             <td><strong>${esc(r.vendor)}</strong><div class="item-meta">${esc(r.item)}</div></td>
             <td><span class="tag INFO">${esc(r.category)}</span></td>
@@ -303,8 +388,7 @@
           </tr>
         `).join('');
 
-        const ql = document.getElementById('quarantine-list');
-        ql.innerHTML = (ledger.quarantined || []).map(q => `
+        document.getElementById('quarantine-list').innerHTML = (ledger.quarantined || []).map(q => `
           <div class="probe-row">
             <div class="probe-top">
               <div class="item-title">☣️ ${esc(q.subject)}</div>
@@ -323,8 +407,7 @@
         const s = audit.summary;
         document.getElementById('kpi-probes').textContent = `${s.blocked_attacks} Blocked / ${s.allowed_tasks} Allowed`;
         document.getElementById('kpi-probes-sub').textContent = `${s.verified}/${s.total} policy assertions verified live`;
-        const pl = document.getElementById('probes-list');
-        pl.innerHTML = (audit.probes || []).map(p => `
+        document.getElementById('probes-list').innerHTML = (audit.probes || []).map(p => `
           <div class="probe-row">
             <div class="probe-top">
               <div class="item-title">${p.outcome === 'ALLOWED' ? '✅' : '🛑'} ${esc(p.title)}</div>
@@ -340,38 +423,62 @@
 
     async function runTriage() {
       const btn = document.getElementById('btn-run');
-      btn.disabled = true;
-      btn.textContent = '⏳ Running inside OpenShell…';
+      btn.disabled = true; btn.textContent = '⏳ Running inside OpenShell…';
       try {
         const res = await fetch('/api/run', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error);
-        showToast(`OpenShell Triage Complete: ${data.result.receipts} receipts, ${data.result.blocked_attacks} attacks blocked!`);
+        showToast(`Clean OpenShell Triage Complete: ${data.result.receipts} receipts, ${data.result.blocked_attacks} attacks blocked!`);
         await loadState();
-      } catch (e) {
-        showToast(`Error: ${e.message}`);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '▶ Run OpenShell Triage';
-      }
+      } catch (e) { showToast(`Error: ${e.message}`); }
+      finally { btn.disabled = false; btn.textContent = '▶ Clean OpenShell Run'; }
+    }
+
+    async function runConcierge() {
+      const btn = document.getElementById('btn-oc');
+      btn.disabled = true; btn.textContent = '🦞 Asking OpenClaw…';
+      try {
+        const res = await fetch('/api/concierge', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error);
+        showToast(`OpenClaw Concierge updated (${data.concierge.duration_s}s)!`);
+        await loadState();
+      } catch (e) { showToast(`Error: ${e.message}`); }
+      finally { btn.disabled = false; btn.textContent = '🦞 Ask OpenClaw Concierge'; }
     }
 
     async function injectGrinch() {
       const btn = document.getElementById('btn-inject');
-      btn.disabled = true;
-      btn.textContent = '⚡ Uploading poisoned email…';
+      btn.disabled = true; btn.textContent = '⚡ Uploading poisoned email…';
       try {
         const res = await fetch('/api/inject-test', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error);
-        showToast(`Grinch attack neutralized! ${data.result.quarantined} quarantined · ${data.result.blocked_attacks} attacks blocked by OpenShell.`);
+        showToast(`Grinch attack neutralized! ${data.result.quarantined} quarantined · ${data.result.blocked_attacks} attacks blocked.`);
         await loadState();
-      } catch (e) {
-        showToast(`Error: ${e.message}`);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '⚡ Inject Live Grinch Attack';
-      }
+      } catch (e) { showToast(`Error: ${e.message}`); }
+      finally { btn.disabled = false; btn.textContent = '⚡ Inject Live Grinch Attack'; }
+    }
+
+    async function uploadCustom() {
+      const subject = document.getElementById('custom-subject').value.trim();
+      const content = document.getElementById('custom-body').value.trim();
+      if (!content) return showToast('Paste a receipt or attack payload first!');
+      const btn = document.getElementById('btn-upload');
+      btn.disabled = true; btn.textContent = '🚀 Sandboxing in OpenShell…';
+      try {
+        const res = await fetch('/api/upload-email', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ subject: subject || 'Custom Pasted Email', content }),
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error);
+        showToast(`Processed inside OpenShell: ${data.result.receipts} receipts, ${data.result.quarantined} quarantined!`);
+        document.getElementById('custom-subject').value = '';
+        document.getElementById('custom-body').value = '';
+        await loadState();
+      } catch (e) { showToast(`Error: ${e.message}`); }
+      finally { btn.disabled = false; btn.textContent = '🚀 Triage Inside NVIDIA OpenShell'; }
     }
 
     loadState();

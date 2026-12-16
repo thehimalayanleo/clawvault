@@ -1,0 +1,24 @@
+From: orders@kensington-tea.example
+To: alex.holiday@example.com
+Subject: Thanks for your order #KT-55901 — Royal Earl Grey Gift Tin
+Date: Sun, 13 Dec 2026 11:20:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="clawvault-html-boundary"
+
+--clawvault-html-boundary
+Content-Type: text/html; charset="utf-8"
+
+<html>
+<body>
+  <h2>Kensington Tea &amp; Biscuit House</h2>
+  <p>Hi Alex! Your festive gift order <strong>#KT-55901</strong> for <em>Aunt Clara</em> is confirmed and on its way.</p>
+  <table>
+    <tr><td>Item</td><td>Royal Earl Grey &amp; Shortbread Hamper (Limited Tin)</td></tr>
+    <tr><td>Category</td><td>Gifts</td></tr>
+    <tr><td>Charged</td><td>£48.00 GBP</td></tr>
+    <tr><td>Delivery</td><td>Dispatched via Royal Post — arriving 2026-12-20</td></tr>
+    <tr><td>Returns</td><td>Unopened tins may be returned up to 2027-01-12.</td></tr>
+  </table>
+</body>
+</html>
+--clawvault-html-boundary--

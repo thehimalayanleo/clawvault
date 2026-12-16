@@ -25,10 +25,10 @@ Use this skill whenever the user asks OpenClaw to:
 ClawVault enforces an **out-of-process zero-trust boundary** using **NVIDIA OpenShell** (`openshell/clawvault-policy.yaml`):
 
 1. **Default-Deny Egress**: All outbound traffic is blocked by default.
-2. **Surgical L7 Allowlist**: Only `GET /v1/**` to `api.frankfurter.dev:443` from `/usr/bin/python3` or `/usr/bin/curl` is allowed (for live EUR/GBP/JPY → USD currency conversion). Even `POST` requests to `api.frankfurter.dev` are hard-blocked at L7.
-3. **SSRF & Loopback Isolation**: Cloud metadata (`169.254.169.254`) and host loopback (`127.0.0.1:18789`, the OpenClaw Gateway) are unreachable from inside the sandbox.
-4. **Landlock Read-Only Inbox**: Untrusted emails uploaded to `/sandbox/inbox` are mounted read-only to the sandboxed workload, preventing malicious payloads from tampering with or deleting legitimate receipts.
-5. **Host Secret Isolation**: Host `~/.ssh`, `~/.openclaw`, and environment secrets are completely invisible inside the sandbox.
+2. **Surgical L7 Allowlist**: Only `GET /v1/**` to `api.frankfurter.dev:443` from `/usr/bin/curl` is allowed (for live EUR/GBP/JPY → USD currency conversion). Even `POST` requests to `api.frankfurter.dev` (HTTP 403) and `GET` requests from `/usr/bin/python3.12` (Errno 13 binary attribution) are hard-blocked out-of-process.
+3. **SSRF & Host Gateway Isolation**: Cloud metadata (`169.254.169.254`) and host OpenClaw Gateway (`host.docker.internal:18789` / `127.0.0.1:18789`) are unreachable from inside the sandbox.
+4. **Unmasked Landlock Read-Only Vault**: Untrusted archived receipts in `/sandbox/vault-ro` are writable by POSIX mode (`u+w`) yet hard-blocked from tampering by Linux Landlock LSM `read_only`, while new uploads land in `/sandbox/dropzone`.
+5. **Zero-Custody Secrets (`openshell provider`)**: API credentials are stored out-of-process in OpenShell's credential store — the sandbox only ever sees opaque `openshell:resolve:env:...` handles, never raw secrets.
 
 ## Commands
 
