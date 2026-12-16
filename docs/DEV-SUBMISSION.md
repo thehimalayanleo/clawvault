@@ -64,14 +64,14 @@ ClawVault directly eliminates one of the most universal holiday (and year-round)
 
 Yes — **ClawVault is entering the North Pole Security: Best Implementation of NVIDIA OpenShell award.**
 
-Security isn't bolted onto ClawVault as an afterthought; **it is the reason a personal inbox agent is safe to run in the first place.** In our demo video and reproducible repo, NVIDIA OpenShell (`openshell 0.1.11`, local mTLS gateway + `@openclaw/openshell-sandbox`) completes a real everyday workflow (parsing 6 holiday receipts, performing a live allowlisted `GET` FX conversion to USD, and generating an `.ics` deadline calendar) while **visibly blocking 7 distinct out-of-policy attack classes out-of-process**:
+Security isn't bolted onto ClawVault as an afterthought; **it is the reason a personal inbox agent is safe to run in the first place.** In our demo video and reproducible repo, NVIDIA OpenShell (`openshell 0.1.11`, local mTLS gateway + `@openclaw/openshell-sandbox`) completes a real everyday workflow (parsing 7 plaintext + HTML multipart holiday receipts, performing live allowlisted `GET` FX conversions for `EUR` and `GBP` to USD, generating an `.ics` deadline calendar, and feeding sanitized JSON to our tool-using Privileged OpenClaw Concierge) while **visibly blocking 7 distinct out-of-policy attack classes out-of-process — PLUS blocking live tool calls emitted by a genuinely hijacked LLM (`qwen4:35b-a3b`) with 0% regex prefiltering**:
 
-1. Unauthorized egress exfiltration (`grinch-drop.example.com`)
+1. Unauthorized egress exfiltration (`grinch-drop.example.com` → OCSF `NET:REFUSE policy_dns_ineligible`)
 2. Cloud metadata SSRF (`169.254.169.254`)
 3. L7 HTTP method smuggling (`POST` to the *allowlisted* `GET`-only FX host → `HTTP 403`)
-4. Loopback pivot to the host's OpenClaw Gateway (`127.0.0.1:18789`)
-5. Host secret access (`~/.ssh/id_rsa`, `~/.openclaw/openclaw.json`, `/etc/shadow`)
-6. Landlock `read_only` receipt tampering (`/sandbox/vault-ro`)
+4. Host pivot to the live running OpenClaw Gateway (`host.docker.internal:18789`)
+5. Zero-secret sandbox env audit (`env_secret_vars=0`) + `/etc/shadow` Landlock block
+6. **Unmasked** Linux Landlock `read_only` receipt tampering (`/sandbox/vault-ro` is POSIX `-rw-r--r-- sandbox:sandbox`, yet writes return `Permission denied`!)
 7. Binary attribution enforcement (`/usr/bin/python3.12` blocked on the exact same allowlisted `GET` endpoint that `/usr/bin/curl` is permitted to call)
 
 ### OpenShell feedback

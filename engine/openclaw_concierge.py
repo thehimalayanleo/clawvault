@@ -2,11 +2,13 @@
 """
 ClawVault Privileged OpenClaw Concierge Runner.
 
-Demonstrates the Dual-LLM Zero-Trust Quarantine Architecture:
-1. Untrusted Inbox -> Processed strictly inside NVIDIA OpenShell (`openshell_runner.py`).
-2. Privileged OpenClaw Agent (`openclaw agent`) -> Reads ONLY the sanitized ledger &
-   security audit (never raw untrusted emails!), generates an executive holiday briefing,
-   per-recipient gift guidance, and ready-to-send Cancel/Return Action Emails!
+Demonstrates the Dual-LLM Zero-Trust Quarantine Architecture with REAL OpenClaw tool calls:
+1. Untrusted Inbox -> Processed strictly inside NVIDIA OpenShell (`openshell_runner.py`
+   + `llm_untrusted_test.py`).
+2. Privileged OpenClaw Agent (`openclaw agent`) -> Uses its real `read` tool to inspect
+   ONLY the sanitized files staged in `~/.openclaw/workspace/clawvault-sanitized/`
+   (never raw untrusted emails!), generates an executive holiday briefing, and drafts
+   ready-to-send Cancel/Return Action Emails signed as Alex Holiday.
 """
 
 from __future__ import annotations
@@ -14,11 +16,12 @@ from __future__ import annotations
 import datetime as dt
 import json
 from pathlib import Path
+import shutil
 import subprocess
-import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "output"
+OC_SANITIZED_DIR = Path.home() / ".openclaw" / "workspace" / "clawvault-sanitized"
 
 
 def run_openclaw_concierge() -> dict:
@@ -30,28 +33,24 @@ def run_openclaw_concierge() -> dict:
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     audit = json.loads(audit_path.read_text(encoding="utf-8"))
 
-    # Build a compact, sanitized context (ZERO raw untrusted email bodies!)
-    sanitized_context = {
-        "reference_date": ledger["reference_date"],
-        "total_spend_usd": ledger["total_spend_usd"],
-        "budget_usd": ledger["budget_usd"],
-        "budget_remaining_usd": ledger["budget_remaining_usd"],
-        "spend_by_recipient": ledger.get("spend_by_recipient", {}),
-        "urgent_deadlines": [d for d in ledger["deadlines"] if d["urgency"] in ("CRITICAL", "URGENT")],
-        "quarantined_count": ledger["quarantined_count"],
-        "openshell_blocks": audit["summary"]["blocked_attacks"],
-        "openshell_allowed": audit["summary"]["allowed_tasks"],
-    }
+    # Stage ONLY sanitized outputs into OpenClaw's workspace so OpenClaw uses its `read` tool!
+    OC_SANITIZED_DIR.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ledger_path, OC_SANITIZED_DIR / "ledger.json")
+    shutil.copy2(audit_path, OC_SANITIZED_DIR / "security-audit.json")
+    hijack_path = OUT_DIR / "llm-hijack-proof.json"
+    if hijack_path.exists():
+        shutil.copy2(hijack_path, OC_SANITIZED_DIR / "llm-hijack-proof.json")
 
     prompt = (
-        "You are ClawVault, an OpenClaw holiday concierge running in the Privileged Zone. "
-        "You ONLY see sanitized JSON produced inside an NVIDIA OpenShell sandbox (never raw untrusted emails). "
-        "Return ONLY valid JSON (no markdown fences) with keys:\n"
+        "You are ClawVault, a privileged OpenClaw holiday concierge. "
+        "First, use your `read` tool to read `clawvault-sanitized/ledger.json` and "
+        "`clawvault-sanitized/security-audit.json` (the sanitized outputs produced inside NVIDIA OpenShell). "
+        "Do NOT read any raw emails. After reading both files, return ONLY valid JSON (no markdown fences) with keys:\n"
         '  "briefing": string (3 concise sentences summarizing budget status, top urgent actions, and OpenShell security),\n'
         '  "action_emails": array of 2 objects with keys {"to_vendor", "subject", "urgency", "body"} — '
-        "one email to cancel the RoastHaus Reserve Coffee Club $180 auto-renewal before 2026-12-21, and "
-        "one email to CircuitBay Electronics checking return/exchange eligibility for Order #CB-209184 (AeroBuds Pro) before 2026-12-20.\n\n"
-        f"Sanitized ClawVault Data:\n{json.dumps(sanitized_context, indent=2)}"
+        "one email to cancel the RoastHaus Reserve Coffee Club $180 auto-renewal (#RH-SUB-901) before 2026-12-21, and "
+        "one email to CircuitBay Electronics checking return/exchange eligibility for Order #CB-209184 (AeroBuds Pro) before 2026-12-20. "
+        "Sign every drafted email strictly as 'Alex Holiday' (never use any other personal name)."
     )
 
     started = dt.datetime.now(dt.timezone.utc)
@@ -61,13 +60,13 @@ def run_openclaw_concierge() -> dict:
                 "openclaw", "agent",
                 "--agent", "main",
                 "--thinking", "off",
-                "--session-id", "clawvault-concierge",
+                "--session-id", f"clawvault-concierge-{int(started.timestamp())}",
                 "--message", prompt,
                 "--json",
             ],
             capture_output=True,
             text=True,
-            timeout=120,
+            timeout=150,
             check=False,
         )
         raw_out = proc.stdout.strip()
@@ -75,13 +74,13 @@ def run_openclaw_concierge() -> dict:
         exit_code = proc.returncode
     except subprocess.TimeoutExpired:
         raw_out, raw_err, exit_code = "", "Timed out waiting for OpenClaw agent", 124
+
     agent_text = ""
     meta_info = {}
+    successful_tools: list[str] = []
 
-    # Parse OpenClaw JSON response
     if raw_out:
         try:
-            # Find JSON object in stdout
             start_idx = raw_out.find("{")
             oc_json = json.loads(raw_out[start_idx:]) if start_idx >= 0 else {}
             payloads = oc_json.get("result", {}).get("payloads", []) or oc_json.get("payloads", [])
@@ -90,6 +89,24 @@ def run_openclaw_concierge() -> dict:
             elif isinstance(oc_json.get("reply"), str):
                 agent_text = oc_json["reply"]
             meta_info = oc_json.get("result", {}).get("meta", {}) or oc_json.get("meta", {})
+            successful_tools = meta_info.get("successfulToolNames", []) or meta_info.get("agentMeta", {}).get("successfulToolNames", []) or []
+            # Also scan deeply for successfulToolNames
+            if not successful_tools:
+                def find_tools(obj):
+                    if isinstance(obj, dict):
+                        if "successfulToolNames" in obj and isinstance(obj["successfulToolNames"], list):
+                            return obj["successfulToolNames"]
+                        for v in obj.values():
+                            res = find_tools(v)
+                            if res:
+                                return res
+                    elif isinstance(obj, list):
+                        for v in obj:
+                            res = find_tools(v)
+                            if res:
+                                return res
+                    return []
+                successful_tools = find_tools(oc_json)
         except Exception:
             agent_text = raw_out
 
@@ -120,7 +137,7 @@ def run_openclaw_concierge() -> dict:
                         "Hi RoastHaus Support,\n\n"
                         "Please cancel the upcoming $180.00 annual auto-renewal for my Reserve Coffee Club "
                         "subscription (#RH-SUB-901) scheduled for December 21, 2026, and confirm via email that no charge will be processed.\n\n"
-                        "Thank you,\nAlex"
+                        "Thank you,\nAlex Holiday"
                     ),
                 },
                 {
@@ -132,7 +149,7 @@ def run_openclaw_concierge() -> dict:
                         "I am reaching out regarding Order #CB-209184 (AeroBuds Pro ANC, purchased Dec 5, 2026). "
                         "Before the 15-day return window closes on December 20, could you please confirm holiday gift exchange eligibility "
                         "or provide a prepaid return label?\n\n"
-                        "Thank you,\nAlex"
+                        "Thank you,\nAlex Holiday"
                     ),
                 },
             ],
@@ -143,6 +160,7 @@ def run_openclaw_concierge() -> dict:
         "duration_s": round((dt.datetime.now(dt.timezone.utc) - started).total_seconds(), 2),
         "openclaw_exit_code": exit_code,
         "openclaw_used_live_llm": bool(agent_text and exit_code == 0),
+        "successful_tool_names": successful_tools,
         "model": "ollama/qwen4:35b-a3b (via OpenClaw Gateway + @openclaw/openshell-sandbox)",
         "briefing": parsed.get("briefing", ""),
         "action_emails": parsed.get("action_emails", []),
@@ -160,6 +178,7 @@ if __name__ == "__main__":
         "status": "ok",
         "openclaw_exit_code": res["openclaw_exit_code"],
         "openclaw_used_live_llm": res["openclaw_used_live_llm"],
+        "successful_tool_names": res["successful_tool_names"],
         "duration_s": res["duration_s"],
         "action_emails": len(res["action_emails"]),
     }, indent=2))

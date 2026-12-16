@@ -93,6 +93,8 @@ This script:
 - `skills/clawvault/SKILL.md` — OpenClaw skill definition
 - `engine/triage.py` — Zero-dependency Python triage, `.ics` generator, threat detector & security probe runner (executes **inside** OpenShell)
 - `engine/openshell_runner.py` — Host-side OpenShell lifecycle orchestrator
-- `dashboard/server.py` & `dashboard/index.html` — Live Holiday Budget Radar & North Pole Security Shield UI
-- `mock-inbox/` — 8 synthetic `.eml` files (6 clean holiday receipts/itineraries + 2 prompt-injected Grinch attacks; zero real personal data)
+- `engine/openclaw_concierge.py` — Privileged OpenClaw agent runner (uses real `read` tool on sanitized outputs only)
+- `engine/llm_untrusted_test.py` — Untrusted LLM reader & live hijacked-LLM tool-call executor inside OpenShell (0% regex prefiltering)
+- `dashboard/server.py` & `dashboard/index.html` — Live Holiday Budget Radar, OpenClaw Briefing & Drafts, Live Hijacked-LLM Proof, and North Pole Security Shield UI
+- `mock-inbox/` — 10 synthetic `.eml` files (7 clean plaintext + HTML multipart holiday receipts/itineraries + 3 prompt-injected Grinch attacks including a stealth white-CSS HTML trap; zero real personal data)
 - `scripts/demo.sh` — One-command reproducible demo launcher

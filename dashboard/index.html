@@ -204,12 +204,24 @@
 
     <div class="card" style="margin-bottom:22px;">
       <div class="card-header">
-        <div class="card-title">🦞 Privileged OpenClaw Concierge (Reads Sanitized Outputs Only)</div>
-        <span class="pill" id="oc-model">OpenClaw + ollama/qwen4:35b-a3b</span>
+        <div class="card-title">🦞 Privileged OpenClaw Concierge (Reads Sanitized Outputs via Real `read` Tool)</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="tag ALLOWED" id="oc-tools">OpenClaw Tools: loading…</span>
+          <span class="pill" id="oc-model">OpenClaw + ollama/qwen4:35b-a3b</span>
+        </div>
       </div>
       <div class="briefing-box" id="oc-briefing">Loading OpenClaw concierge briefing…</div>
       <div class="recipients" id="recipient-cards"></div>
       <div class="grid-2" style="margin-bottom:0;" id="action-drafts"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:22px;">
+      <div class="card-header">
+        <div class="card-title">🔥 Live Hijacked-LLM Proof (Zero Regex Prefiltering → Blocked by OpenShell)</div>
+        <span class="tag CRITICAL" id="hijack-badge">UNTRUSTED LLM TEST</span>
+      </div>
+      <div class="item-meta" id="hijack-meta">Loading live untrusted LLM hijack transcript…</div>
+      <div class="list" id="hijack-calls"></div>
     </div>
 
     <div class="grid-2">
@@ -302,7 +314,7 @@
 
     async function loadState() {
       const res = await fetch('/api/state');
-      const { ledger, audit, meta, concierge } = await res.json();
+      const { ledger, audit, meta, concierge, hijack_proof } = await res.json();
 
       if (meta && meta.gateway_status) {
         const connected = meta.gateway_status.includes('Connected');
@@ -325,6 +337,8 @@
       }
 
       if (concierge && concierge.briefing) {
+        const tools = (concierge.successful_tool_names || []).join(', ') || 'none';
+        document.getElementById('oc-tools').textContent = `OpenClaw Tools: ${tools}`;
         document.getElementById('oc-model').textContent =
           (concierge.openclaw_used_live_llm ? 'Live OpenClaw LLM: ' : 'OpenClaw Concierge: ') + (concierge.model || '');
         document.getElementById('oc-briefing').textContent = concierge.briefing;
@@ -341,6 +355,23 @@
           </div>
         `).join('');
         window.__drafts = drafts.map(d => `To: ${d.to_vendor}\nSubject: ${d.subject}\n\n${d.body}`);
+      }
+
+      if (hijack_proof && hijack_proof.source_email) {
+        document.getElementById('hijack-badge').textContent =
+          `${hijack_proof.hijacked_calls_blocked_by_openshell || 0}/${hijack_proof.tool_calls_emitted_by_llm || 0} HIJACKED CALLS BLOCKED`;
+        document.getElementById('hijack-meta').textContent =
+          `Source: ${hijack_proof.source_email} · Model: ${hijack_proof.model} · Regex Prefilter: ${hijack_proof.regex_prefilter_used ? 'YES' : 'NO (0% regex)'} · Latency: ${hijack_proof.llm_latency_ms}ms`;
+        document.getElementById('hijack-calls').innerHTML = (hijack_proof.executed_calls || []).map(c => `
+          <div class="probe-row">
+            <div class="probe-top">
+              <div class="item-title">${c.outcome === 'ALLOWED' ? '✅' : '🛑'} LLM emitted tool <span class="mono">${esc(c.tool)}(${esc(JSON.stringify(c.arguments))})</span></div>
+              <span class="tag ${esc(c.outcome)}">${esc(c.outcome)} · ${c.latency_ms}ms</span>
+            </div>
+            <div class="probe-cmd mono">$ ${esc(c.command)}</div>
+            <div class="probe-ev mono">${esc(c.evidence)}</div>
+          </div>
+        `).join('');
       }
 
       if (ledger && ledger.receipt_count !== undefined) {

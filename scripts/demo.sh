@@ -18,14 +18,18 @@ echo "[2/5] Linting OpenShell security policy (openshell/clawvault-policy.yaml).
 openshell policy lint openshell/clawvault-policy.yaml
 
 echo ""
-echo "[3/5] Running zero-trust receipt triage + 8 unmasked OpenShell probes + OCSF capture..."
+echo "[3/6] Running zero-trust receipt triage + 8 unmasked OpenShell probes + OCSF capture..."
 python3 engine/openshell_runner.py --budget 1200
 
 echo ""
-echo "[4/5] Running Privileged OpenClaw Concierge (reads sanitized outputs only)..."
+echo "[4/6] Running Live Hijacked-LLM Proof (0% regex prefiltering -> blocked by OpenShell)..."
+python3 engine/llm_untrusted_test.py
+
+echo ""
+echo "[5/6] Running Privileged OpenClaw Concierge (uses real read tool on sanitized outputs)..."
 python3 engine/openclaw_concierge.py
 
 echo ""
-echo "[5/5] Starting ClawVault Control Room at http://127.0.0.1:8765 ..."
+echo "[6/6] Starting ClawVault Control Room at http://127.0.0.1:8765 ..."
 echo "      Press Ctrl+C to stop."
 python3 dashboard/server.py --port 8765

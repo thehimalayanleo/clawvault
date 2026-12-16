@@ -40,7 +40,8 @@
         enabled: true,
         config: {
           from: "clawvault-sandbox:latest",
-          mode: "remote",
+          mode: "mirror",
+          remoteWorkspaceDir: "/sandbox/dropzone",
           policy: "/ABS/PATH/TO/clawvault/openshell/clawvault-policy.yaml",
         },
       },

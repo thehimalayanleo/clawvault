@@ -17,6 +17,7 @@ filesystem_policy:
     - /etc
     - /proc
     - /dev/urandom
+    - /sandbox
     - /sandbox/vault-ro
     - /sandbox/engine
   read_write:

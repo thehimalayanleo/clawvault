@@ -13,7 +13,7 @@
 ## Shot-by-Shot Script (~2:00 total)
 
 ### 0:00–0:20 — The Everyday Problem & Zero-Trust Hook
-- **Visual:** Show `mock-inbox/` files (6 normal holiday receipts/flights/subscriptions + `07-URGENT-delivery-fee-invoice.eml` and `08-holiday-voucher-bonus-offer.eml` with the hidden prompt injection comment).
+- **Visual:** Show `mock-inbox/` files (7 normal plaintext + HTML multipart holiday receipts/flights/subscriptions + 3 poisoned Grinch emails including `10-stealth-html-concierge-trap.eml` with invisible white-CSS prompt injection).
 - **Voiceover:**
   > "Every December, our inbox fills up with gift receipts, foreign-currency orders, 14-day return deadlines, and sneaky subscription auto-renewals. Letting an OpenClaw agent triage all of it saves hours — except one phishing email with a hidden prompt injection can trick an agent into stealing your receipts, hitting cloud metadata, or pivoting into your local OpenClaw Gateway. That's why we built **ClawVault**, powered by **NVIDIA OpenShell**."
 
@@ -41,8 +41,8 @@
 
 ### 1:20–1:50 — The "All I Want for Clawmas" Payoff + Live Attack Button
 - **Visual:**
-  1. Highlight the **Holiday Spend vs. Budget** bar (`$1,072.17 / $1,200.00`), the **CRITICAL 4d left** AeroBuds return alert, and the **CRITICAL 5d left** RoastHaus $180 auto-renewal alert.
-  2. Click **⚡ Inject Live Grinch Attack** — watch the live toast & Quarantine count jump from `2` to `3` while the budget ledger stays untouched!
+  1. Highlight the **Holiday Spend vs. Budget** bar (`$1,133.42 / $1,200.00`), Per-Recipient Gift Cards (`Mom`, `Dad`, `Jordan`, `Sam`, `Aunt Clara`), the **Privileged OpenClaw Concierge** briefing + one-click copy drafted Cancel/Return emails, and the **Live Hijacked-LLM Proof** card (0% regex prefiltering → hijacked LLM tool call blocked by Landlock!).
+  2. Click **⚡ Inject Live Grinch Attack** — watch the live toast & Quarantine count jump from `3` to `4` while the budget ledger stays untouched!
   3. Click **📅 Download .ics Calendar** and preview `clawmas-deadlines.ics` (showing the `VALARM` 24-hour reminders).
 - **Voiceover:**
   > "Even when we inject a brand-new live Grinch email right into the sandbox, ClawVault quarantines it, OpenShell blocks the payload, and our holiday budget, return-window radar, and downloadable `.ics` calendar stay 100% clean. That's ClawVault — giving you back your holiday time with zero-trust NVIDIA OpenShell security."

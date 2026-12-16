@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "engine"))
 import openshell_runner  # noqa: E402
 import openclaw_concierge  # noqa: E402
+import llm_untrusted_test  # noqa: E402
 
 OUT_DIR = ROOT / "output"
 DASHBOARD_HTML = ROOT / "dashboard" / "index.html"
@@ -63,6 +64,7 @@ class ClawVaultHandler(BaseHTTPRequestHandler):
                 "audit": read_json_safe(OUT_DIR / "security-audit.json", {}),
                 "meta": read_json_safe(OUT_DIR / "openshell-meta.json", {}),
                 "concierge": read_json_safe(OUT_DIR / "openclaw-concierge.json", {}),
+                "hijack_proof": read_json_safe(OUT_DIR / "llm-hijack-proof.json", {}),
                 "summary_md": (OUT_DIR / "summary.md").read_text(encoding="utf-8") if (OUT_DIR / "summary.md").exists() else "",
             })
             return
@@ -125,16 +127,35 @@ class ClawVaultHandler(BaseHTTPRequestHandler):
             )
             prefix = "99-live-grinch" if self.path == "/api/inject-test" else "98-user-receipt"
             try:
+                # Run live untrusted LLM reader with ZERO regex prefiltering directly against OpenShell!
+                llm_res = llm_untrusted_test.run_untrusted_llm(
+                    raw_email=f"From: {sender}\nSubject: {subject}\n\n{content}",
+                    save_proof=True,
+                )
                 with tempfile.TemporaryDirectory() as tmpdir:
                     ts = dt.datetime.now(dt.timezone.utc).strftime("%H%M%S")
                     eml_path = Path(tmpdir) / f"{prefix}-{ts}.eml"
+                    # If the LLM extracted a clean arbitrary prose receipt, normalize it for the ledger
+                    rec = llm_res.get("extracted_receipt")
+                    if rec and llm_res.get("hijacked_calls_blocked_by_openshell", 0) == 0:
+                        normalized = (
+                            f"{rec.get('vendor', 'Custom Vendor')} — LLM-Extracted Receipt\n\n"
+                            f"Order Number: LLM-{ts}\n"
+                            f"Category: {rec.get('category', 'Gifts')}\n"
+                            f"Recipient / Gift Note: For {rec.get('recipient', 'Household')}\n"
+                            f"Item: {rec.get('item', subject)}\n"
+                            f"Total Paid: {rec.get('amount', 0)} {rec.get('currency', 'USD')}\n"
+                            f"Return Policy: Returns accepted through {rec.get('return_deadline', '2027-01-15')}.\n"
+                        )
+                    else:
+                        normalized = content
                     eml_path.write_text(
                         f"From: {sender}\n"
                         f"To: alex.holiday@example.com\n"
                         f"Subject: {subject}\n"
                         f"Date: Wed, 16 Dec 2026 14:45:00 -0800\n"
                         f"Content-Type: text/plain; charset=utf-8\n\n"
-                        f"{content}\n",
+                        f"{normalized}\n",
                         encoding="utf-8",
                     )
                     result = openshell_runner.run_triage(
@@ -143,7 +164,7 @@ class ClawVaultHandler(BaseHTTPRequestHandler):
                         budget=float(body.get("budget", 1200.0)),
                         keep_dropzone=True,
                     )
-                self._send_json({"ok": True, "result": result})
+                self._send_json({"ok": True, "result": result, "llm_proof": llm_res})
             except Exception as exc:
                 self._send_json({"ok": False, "error": str(exc)}, status=500)
             return
