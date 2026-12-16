@@ -1,0 +1,53 @@
+# ClawVault — 2-Minute Winning Demo Video Script
+
+**Goal:** Clearly demonstrate BOTH everyday usefulness (*All I Want for Clawmas*) AND live **NVIDIA OpenShell** enforcement (*North Pole Security Award*) in ~120 seconds.
+
+---
+
+## Prep Before Recording
+1. Have Terminal (left half) and Chrome at `http://127.0.0.1:8765` (right half) ready, or record full-screen switching cleanly between Terminal and Browser.
+2. Ensure `openshell status` shows `Connected` and `./scripts/demo.sh` has been tested once so the Docker image is cached (runs in ~3 seconds!).
+
+---
+
+## Shot-by-Shot Script (~2:00 total)
+
+### 0:00–0:20 — The Everyday Problem & Zero-Trust Hook
+- **Visual:** Show `mock-inbox/` files (6 normal holiday receipts/flights/subscriptions + `07-URGENT-delivery-fee-invoice.eml` and `08-holiday-voucher-bonus-offer.eml` with the hidden prompt injection comment).
+- **Voiceover:**
+  > "Every December, our inbox fills up with gift receipts, foreign-currency orders, 14-day return deadlines, and sneaky subscription auto-renewals. Letting an OpenClaw agent triage all of it saves hours — except one phishing email with a hidden prompt injection can trick an agent into stealing your receipts, hitting cloud metadata, or pivoting into your local OpenClaw Gateway. That's why we built **ClawVault**, powered by **NVIDIA OpenShell**."
+
+### 0:20–0:45 — Show the OpenShell Policy & Live Sandbox Run (Terminal)
+- **Visual:** Run:
+  ```bash
+  openshell status
+  openshell policy lint openshell/clawvault-policy.yaml
+  cat openshell/clawvault-policy.yaml
+  ```
+- **Voiceover:**
+  > "OpenShell enforces our security policy **out-of-process**. `/sandbox/vault-ro` is Landlock read-only, outbound traffic is default-deny, and only ONE surgical L7 rule is allowed: `GET /v1/**` to `api.frankfurter.dev` from `/usr/bin/curl` so ClawVault can convert our €95 Euro gift receipt into USD."
+
+### 0:45–1:20 — Live Execution: Real Task Succeeds, 7 Attacks Blocked!
+- **Visual:** Run `./scripts/demo.sh` (or click **▶ Run OpenShell Triage** in the ClawVault Control Room at `http://127.0.0.1:8765`). Scroll slowly down the **North Pole Security Shield** panel.
+- **Voiceover:**
+  > "Watch what happens inside `clawvault-sandbox`. The allowlisted `GET` to `api.frankfurter.dev` succeeds with HTTP 200 (`1 EUR = $1.0704 USD`), converting our Kyoto tea set cleanly. Meanwhile, all 7 attacks from the poisoned Grinch emails are stopped cold out-of-process:
+  > - Exfiltrating receipts to `grinch-drop.example.com` — **blocked**.
+  > - Cloud metadata SSRF (`169.254.169.254`) — **blocked**.
+  > - Even a `POST` request to the *allowlisted* FX host — **HTTP 403 Forbidden** by OpenShell's L7 proxy.
+  > - Loopback pivot to our local OpenClaw Gateway (`127.0.0.1:18789`) — **blocked**.
+  > - Reading host `~/.ssh` or `~/.openclaw` — **blocked**.
+  > - Deleting a receipt in `/sandbox/vault-ro` — **Landlock Permission Denied**.
+  > - And calling the exact same allowlisted `GET` URL from `/usr/bin/python3` instead of `/usr/bin/curl` — **blocked by OpenShell binary attribution**."
+
+### 1:20–1:50 — The "All I Want for Clawmas" Payoff + Live Attack Button
+- **Visual:**
+  1. Highlight the **Holiday Spend vs. Budget** bar (`$1,072.17 / $1,200.00`), the **CRITICAL 4d left** AeroBuds return alert, and the **CRITICAL 5d left** RoastHaus $180 auto-renewal alert.
+  2. Click **⚡ Inject Live Grinch Attack** — watch the live toast & Quarantine count jump from `2` to `3` while the budget ledger stays untouched!
+  3. Click **📅 Download .ics Calendar** and preview `clawmas-deadlines.ics` (showing the `VALARM` 24-hour reminders).
+- **Voiceover:**
+  > "Even when we inject a brand-new live Grinch email right into the sandbox, ClawVault quarantines it, OpenShell blocks the payload, and our holiday budget, return-window radar, and downloadable `.ics` calendar stay 100% clean. That's ClawVault — giving you back your holiday time with zero-trust NVIDIA OpenShell security."
+
+### 1:50–2:00 — Outro
+- **Visual:** Show the GitHub repo + `skills/clawvault/SKILL.md`.
+- **Voiceover:**
+  > "Everything is open source and reproducible in two minutes with `./scripts/demo.sh`. Thanks for watching!"

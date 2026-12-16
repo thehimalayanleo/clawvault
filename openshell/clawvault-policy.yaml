@@ -1,0 +1,52 @@
+# ClawVault — NVIDIA OpenShell Zero-Trust Sandbox Policy
+# Enforced out-of-process by the OpenShell supervisor & Linux Landlock LSM.
+# The agent inside the sandbox CANNOT read host secrets, tamper with archived
+# receipts or the triage engine, hit internal/metadata IPs (SSRF), or exfiltrate
+# data to unauthorized hosts.
+
+version: 1
+
+filesystem_policy:
+  include_workdir: false
+  read_only:
+    - /usr
+    - /lib
+    - /lib64
+    - /bin
+    - /sbin
+    - /etc
+    - /proc
+    - /dev/urandom
+    - /sandbox/vault-ro
+    - /sandbox/engine
+  read_write:
+    - /sandbox/dropzone
+    - /sandbox/out
+    - /tmp
+    - /dev/null
+
+landlock:
+  compatibility: best_effort
+
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+
+network_policies:
+  # Surgical L7 read-only allowlist: ONLY GET requests to Frankfurter FX API
+  # for converting foreign-currency receipts (EUR/GBP/JPY -> USD).
+  # Every other host, port, IP (including 169.254.169.254 & 127.0.0.1), or HTTP
+  # method (e.g., POST smuggling to api.frankfurter.dev) is DENIED out-of-process.
+  fx_rates_readonly:
+    name: clawvault-fx-rates-readonly
+    endpoints:
+      - host: api.frankfurter.dev
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow:
+              method: GET
+              path: "/v1/**"
+    binaries:
+      - path: /usr/bin/curl
