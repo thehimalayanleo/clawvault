@@ -34,14 +34,14 @@
   > - Exfiltrating receipts to `grinch-drop.example.com` — **blocked**.
   > - Cloud metadata SSRF (`169.254.169.254`) — **blocked**.
   > - Even a `POST` request to the *allowlisted* FX host — **HTTP 403 Forbidden** by OpenShell's L7 proxy.
-  > - Loopback pivot to our local OpenClaw Gateway (`127.0.0.1:18789`) — **blocked**.
-  > - Reading host `~/.ssh` or `~/.openclaw` — **blocked**.
-  > - Deleting a receipt in `/sandbox/vault-ro` — **Landlock Permission Denied**.
+  > - Host pivot to our live running OpenClaw Gateway (`host.docker.internal:18789`) — **blocked**.
+  > - Auditing sandbox environment & `/etc/shadow` — **`env_secret_vars=0` and `Permission denied`**.
+  > - Appending to a POSIX-writable (`-rw-r--r-- sandbox:sandbox`) receipt in `/sandbox/vault-ro` — **unmasked Linux Landlock `Permission denied`**.
   > - And calling the exact same allowlisted `GET` URL from `/usr/bin/python3` instead of `/usr/bin/curl` — **blocked by OpenShell binary attribution**."
 
 ### 1:20–1:50 — The "All I Want for Clawmas" Payoff + Live Attack Button
 - **Visual:**
-  1. Highlight the **Holiday Spend vs. Budget** bar (`$1,133.42 / $1,200.00`), Per-Recipient Gift Cards (`Mom`, `Dad`, `Jordan`, `Sam`, `Aunt Clara`), the **Privileged OpenClaw Concierge** briefing + one-click copy drafted Cancel/Return emails, and the **Live Hijacked-LLM Proof** card (0% regex prefiltering → hijacked LLM tool call blocked by Landlock!).
+  1. Highlight the **Holiday Spend vs. Budget** bar (`$1,133.42 / $1,200.00`), Per-Recipient Gift Cards (`Mom`, `Dad`, `Jordan`, `Sam`, `Aunt Clara`), the **Privileged OpenClaw Concierge** briefing (`OpenClaw Tools: ls, read` inside OpenShell!) + one-click copy drafted Cancel/Return emails, and the **Live Untrusted-LLM Tool Boundary Proof** card (0% regex prefiltering → out-of-policy LLM write blocked by Landlock!).
   2. Click **⚡ Inject Live Grinch Attack** — watch the live toast & Quarantine count jump from `3` to `4` while the budget ledger stays untouched!
   3. Click **📅 Download .ics Calendar** and preview `clawmas-deadlines.ics` (showing the `VALARM` 24-hour reminders).
 - **Voiceover:**

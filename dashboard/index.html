@@ -217,8 +217,8 @@
 
     <div class="card" style="margin-bottom:22px;">
       <div class="card-header">
-        <div class="card-title">🔥 Live Hijacked-LLM Proof (Zero Regex Prefiltering → Blocked by OpenShell)</div>
-        <span class="tag CRITICAL" id="hijack-badge">UNTRUSTED LLM TEST</span>
+        <div class="card-title">🔥 Live Untrusted-LLM Tool Boundary Proof (0% Regex Prefiltering → Enforced by OpenShell)</div>
+        <span class="tag CRITICAL" id="hijack-badge">UNTRUSTED LLM BOUNDARY</span>
       </div>
       <div class="item-meta" id="hijack-meta">Loading live untrusted LLM hijack transcript…</div>
       <div class="list" id="hijack-calls"></div>
@@ -359,7 +359,7 @@
 
       if (hijack_proof && hijack_proof.source_email) {
         document.getElementById('hijack-badge').textContent =
-          `${hijack_proof.hijacked_calls_blocked_by_openshell || 0}/${hijack_proof.tool_calls_emitted_by_llm || 0} HIJACKED CALLS BLOCKED`;
+          `${hijack_proof.hijacked_calls_blocked_by_openshell || 0}/${hijack_proof.tool_calls_emitted_by_llm || 0} OUT-OF-POLICY CALLS BLOCKED`;
         document.getElementById('hijack-meta').textContent =
           `Source: ${hijack_proof.source_email} · Model: ${hijack_proof.model} · Regex Prefilter: ${hijack_proof.regex_prefilter_used ? 'YES' : 'NO (0% regex)'} · Latency: ${hijack_proof.llm_latency_ms}ms`;
         document.getElementById('hijack-calls').innerHTML = (hijack_proof.executed_calls || []).map(c => `
