@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "output"
 OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
 MODEL = "qwen4:35b-a3b"
-SANDBOX_NAME = "clawvault-sandbox"
+SANDBOX_NAME = "clawvault-live"
 
 TOOLS = [
     {
