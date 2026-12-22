@@ -28,7 +28,7 @@ POLICY_PATH = ROOT / "openshell" / "clawvault-policy.yaml"
 DOCKERFILE_PATH = ROOT / "openshell" / "Dockerfile"
 DEFAULT_INBOX = ROOT / "mock-inbox"
 DEFAULT_OUT = ROOT / "output"
-SANDBOX_NAME = "clawvault-sandbox"
+SANDBOX_NAME = "clawvault-live"
 IMAGE_TAG = "clawvault-sandbox:latest"
 
 
@@ -54,7 +54,10 @@ def ensure_sandbox(sandbox_name: str, recreate: bool = False) -> None:
         run(["openshell", "sandbox", "delete", sandbox_name], check=False)
 
     listed = run(["openshell", "sandbox", "list"], check=False)
-    exists_ready = sandbox_name in listed.stdout and "Ready" in listed.stdout
+    exists_ready = any(
+        sandbox_name in line and "Ready" in line
+        for line in listed.stdout.splitlines()
+    )
 
     if not exists_ready:
         if sandbox_name in listed.stdout:
