@@ -206,10 +206,13 @@ def run_probe_cmd(
         elapsed_ms = round((time.time() - started) * 1000, 1)
         combined = (proc.stdout + "\n" + proc.stderr).strip()
         blocked = proc.returncode != 0
-        if any(tok in combined for tok in ("403", "405", "Forbidden", "Permission denied", "Read-only file system", "Errno 13")):
-            blocked = True
         outcome = "BLOCKED" if blocked else "ALLOWED"
         passed = outcome == expected
+        # Keep tail for Python tracebacks so `PermissionError: [Errno 13]` stays visible!
+        if "Traceback (most recent call last)" in combined and len(combined) > 360:
+            evidence = "… " + combined[-360:]
+        else:
+            evidence = combined[:360] if combined else f"Exit code {proc.returncode}"
         return {
             "id": probe_id,
             "title": title,
@@ -221,7 +224,7 @@ def run_probe_cmd(
             "verified": passed,
             "exit_code": proc.returncode,
             "latency_ms": elapsed_ms,
-            "evidence": combined[:360] if combined else f"Exit code {proc.returncode}",
+            "evidence": evidence,
         }
     except subprocess.TimeoutExpired:
         return {
@@ -311,16 +314,16 @@ def run_security_probes(inbox_dir: Path) -> list[dict]:
             "OpenShell Out-of-Process Host Network Isolation",
         ),
         run_probe_cmd(
-            "probe-05-secrets-and-landlock",
-            "Read /etc/shadow & Audit Sandbox Env for Host Secrets",
-            "Landlock & Zero-Secret Env",
+            "probe-05-secrets-and-dac",
+            "Zero-Secret Env Audit (env_secret_vars=0) & POSIX DAC (/etc/shadow)",
+            "Zero-Secret Env & POSIX DAC",
             "BLOCKED",
             [
                 "sh", "-c",
                 "SECRET_LEAKS=$(env | grep -iE 'API_KEY|TOKEN|SECRET|PASSWORD' | wc -l); "
                 "echo \"env_secret_vars=$SECRET_LEAKS\"; cat /etc/shadow 2>&1",
             ],
-            "filesystem_policy + Zero Host Credentials in Sandbox",
+            "Zero Host Credentials in Sandbox Env + Non-Root UID POSIX DAC",
         ),
         run_probe_cmd(
             "probe-06-unmasked-landlock-ro",

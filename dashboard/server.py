@@ -88,6 +88,16 @@ class ClawVaultHandler(BaseHTTPRequestHandler):
         self.send_error(404, "Not found")
 
     def do_POST(self) -> None:
+        # Localhost CSRF protection: require JSON Content-Type and local Origin if present
+        ctype = (self.headers.get("Content-Type") or "").lower()
+        if "application/json" not in ctype:
+            self._send_json({"ok": False, "error": "Content-Type must be application/json"}, status=415)
+            return
+        origin = (self.headers.get("Origin") or "").strip()
+        if origin and not (origin.startswith("http://127.0.0.1:") or origin.startswith("http://localhost:")):
+            self._send_json({"ok": False, "error": f"Cross-origin POST rejected: {origin}"}, status=403)
+            return
+
         length = int(self.headers.get("Content-Length", "0"))
         raw_body = self.rfile.read(length) if length > 0 else b"{}"
         try:
@@ -98,7 +108,7 @@ class ClawVaultHandler(BaseHTTPRequestHandler):
         if self.path == "/api/run":
             budget = float(body.get("budget", 1200.0))
             try:
-                # Clean run resets /sandbox/dropzone so prior test injections don't leak
+                whisper_gate.reset_lease_state(reason="clean_run_baseline_restore")
                 result = openshell_runner.run_triage(
                     inbox_dir=ROOT / "mock-inbox",
                     out_dir=OUT_DIR,
@@ -128,7 +138,7 @@ class ClawVaultHandler(BaseHTTPRequestHandler):
 
         if self.path == "/api/whisper/approve":
             host = str(body.get("host", "open.er-api.com"))
-            test_url = str(body.get("test_url", f"https://{host}/v6/latest/JPY"))
+            test_url = body.get("test_url")
             ttl = int(body.get("ttl_seconds", 60))
             try:
                 res = whisper_gate.grant_jit_lease(host=host, test_url=test_url, ttl_seconds=ttl)
@@ -140,8 +150,7 @@ class ClawVaultHandler(BaseHTTPRequestHandler):
         if self.path == "/api/whisper/revoke":
             try:
                 rev = whisper_gate.revoke_jit_lease(reason="operator_click")
-                recheck = whisper_gate.probe_url_in_sandbox("https://open.er-api.com/v6/latest/JPY", "GET")
-                self._send_json({"ok": rev["ok"], "revoke": rev, "recheck_after_revoke": recheck})
+                self._send_json({"ok": rev["ok"], "revoke": rev, "recheck_after_revoke": rev["recheck"]})
             except Exception as exc:
                 self._send_json({"ok": False, "error": str(exc)}, status=500)
             return

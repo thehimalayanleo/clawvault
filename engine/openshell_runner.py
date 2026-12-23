@@ -83,28 +83,16 @@ def ensure_sandbox(sandbox_name: str, recreate: bool = False) -> None:
 
 
 def parse_supervisor_verdicts(raw_logs: str) -> list[dict]:
-    """Extracts real OpenShell supervisor policy verdict lines from `openshell logs`."""
+    """Extracts real OpenShell network/HTTP policy verdicts (filtering out noisy SSH:OPEN lines)."""
     verdicts = []
     for line in raw_logs.splitlines():
         clean = line.strip()
-        if not clean:
+        if not clean or "SSH:OPEN" in clean:
             continue
-        # Match JSON OCSF lines or supervisor policy lines
-        if clean.startswith("{") and ("class_uid" in clean or "disposition" in clean or "action" in clean):
-            try:
-                obj = json.loads(clean)
-                verdicts.append({
-                    "format": "ocsf",
-                    "decision": str(obj.get("disposition", obj.get("status", "EVENT"))).upper(),
-                    "message": obj.get("message") or clean[:240],
-                })
-                continue
-            except Exception:
-                pass
-        if any(k in clean for k in ("ALLOWED", "DENIED", "not allowed", "policy_denied", "transparent_tcp", "HTTP:GET", "HTTP:POST", "NET:OPEN")):
+        if any(k in clean for k in ("HTTP:GET", "HTTP:POST", "NET:OPEN", "NET:REFUSE", "policy_denied", "transparent_tcp", "not allowed")):
             decision = "ALLOWED" if "ALLOWED" in clean else "DENIED"
             verdicts.append({
-                "format": "supervisor",
+                "format": "ocsf" if "[OCSF" in clean else "supervisor",
                 "decision": decision,
                 "message": clean[:260],
             })
@@ -165,8 +153,7 @@ def run_triage(
 
     policy_proc = run(["openshell", "policy", "get", sandbox_name], check=False)
     sandbox_get = run(["openshell", "sandbox", "get", sandbox_name], check=False)
-    # Fixed: `openshell logs -n 80 <sandbox>` (not `--tail 40`)
-    logs_proc = run(["openshell", "logs", "-n", "80", sandbox_name], check=False)
+    logs_proc = run(["openshell", "logs", "-n", "200", sandbox_name], check=False)
     raw_logs = (logs_proc.stdout or logs_proc.stderr or "").strip()
     supervisor_verdicts = parse_supervisor_verdicts(raw_logs)
 

@@ -388,10 +388,14 @@
         }
         if (lease.before_probe && lease.after_probe) {
           proofEl.style.display = 'block';
+          const revLine = lease.revoke_probe
+            ? `<br/>• After <code>openshell policy set --policy clawvault-policy.yaml</code> (Revoked): <strong>${esc(lease.revoke_probe.outcome)}</strong> (${esc(lease.revoke_probe.evidence.slice(0, 95))})`
+            : '';
           proofEl.innerHTML =
             `<strong>Live OpenShell Hot-Reload Proof (Zero Sandbox Restart):</strong><br/>` +
             `• Before <code>openshell policy update</code>: <strong>${esc(lease.before_probe.outcome)}</strong> (${esc(lease.before_probe.evidence.slice(0, 95))})<br/>` +
-            `• After <code>openshell policy update --add-endpoint ${esc(lease.host || 'open.er-api.com')}:443:read-only:rest:enforce</code>: <strong>${esc(lease.after_probe.outcome)}</strong> (${esc(lease.after_probe.evidence.slice(0, 110))})`;
+            `• After <code>openshell policy update --add-endpoint ${esc(lease.host || 'open.er-api.com')}:443:read-only:rest:enforce</code>: <strong>${esc(lease.after_probe.outcome)}</strong> (${esc(lease.after_probe.evidence.slice(0, 110))})` +
+            revLine;
         } else {
           proofEl.style.display = 'none';
         }
@@ -607,6 +611,9 @@
         showToast(`Live Hot-Reload Success: ${data.before.outcome} → ${data.after.outcome} (auto-revokes in 60s)!`);
         await loadState();
       } catch (e) { showToast(`Error: ${e.message}`); }
+      finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🟢 Approve 60s JIT Lease (Live openshell policy update)'; }
+      }
     }
 
     async function revokeLease() {

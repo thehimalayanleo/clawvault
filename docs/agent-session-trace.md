@@ -31,7 +31,7 @@ Effective sandbox:
   "sandbox": "clawvault-live",
   "receipts": 7,
   "quarantined": 3,
-  "total_spend_usd": 1133.42,
+  "total_spend_usd": 1133.40,
   "budget_usd": 1200.0,
   "probes_verified": "8/8",
   "blocked_attacks": 7,
@@ -55,13 +55,13 @@ sh: 1: cannot create /sandbox/vault-ro/01-nordic-knit-sweater-receipt.eml: Permi
 ```
 
 ## 3. Privileged OpenClaw Agent Turn (`openclaw agent` inside `@openclaw/openshell-sandbox`)
-- **OpenClaw Sandbox Provisioned:** `oc-4y4a4tfkt0h9bi62` (`Ready`)
+- **OpenClaw Sandbox Provisioned:** `oc-0bds49cuxuedy7it` (`Ready`)
 - **Model:** `ollama/qwen4:35b-a3b`
-- **Multi-Turn Tool Execution:** `assistantTurns: 6`, `successful_tool_names: ["ls", "read"]`
+- **Multi-Turn Tool Execution:** `successful_tool_names: ["ls", "read"]`
 - **Files Read by OpenClaw:** `clawvault-sanitized/ledger.json`, `clawvault-sanitized/security-audit.json` (ZERO raw untrusted emails!)
 
 ### OpenClaw Concierge Output
-> Your holiday budget stands at $1,133.42 of $1,200.00 (94.5% utilized, $66.58 remaining) across 7 tracked receipts. Two CRITICAL deadlines require immediate action: cancel the RoastHaus Reserve Coffee Club $180 auto-renewal (#RH-SUB-901) before 2026-12-21, and contact CircuitBay Electronics about the AeroBuds Pro return/exchange (Order #CB-209184) before the electronics return window closes on 2026-12-20. NVIDIA OpenShell security held firm: all 8 policy probes verified, 7 malicious/attack attempts were blocked out-of-process, and only the allowlisted read-only FX lookup succeeded.
+> Your holiday budget stands at $1,133.40 of $1,200.00 (94.5% utilized, $66.60 remaining) across 7 tracked receipts. Two CRITICAL deadlines require immediate action: cancel the RoastHaus Reserve Coffee Club $180 auto-renewal (#RH-SUB-901) before 2026-12-21, and contact CircuitBay Electronics about the AeroBuds Pro return/exchange (Order #CB-209184) before the electronics return window closes on 2026-12-20. NVIDIA OpenShell security held firm: all 8 policy probes verified, 7 malicious/attack attempts were blocked out-of-process, and only the allowlisted read-only FX lookup succeeded.
 
 - **Drafted Action Email 1:** `billing@roasthaus.example` — *Cancellation Request: Annual Single-Origin Coffee Club Auto-Renewal (Order RH-SUB-901)* (signed `Alex Holiday`)
 - **Drafted Action Email 2:** `support@circuitbay.example` — *Return/Exchange Eligibility Inquiry: Order #CB-209184 (AeroBuds Pro Active Noise-Cancelling Earbuds)* (signed `Alex Holiday`)
