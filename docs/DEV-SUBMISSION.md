@@ -49,6 +49,12 @@ In addition to the in-sandbox probes, ClawVault enables `ocsf_json_enabled=true`
 [OCSF ] [ocsf] NET:REFUSE [MED]  DENIED  grinch-drop.example.com [reason:policy_dns_ineligible]
 ```
 
+### Signature Feature: Out-of-Process "Whispering Model Gate" + Live `openshell policy update` JIT Leases
+Standard human-in-the-loop approval dialogs let the *sandboxed* agent explain why it wants network access — meaning a prompt-injected email can social-engineer the human into clicking Approve. **ClawVault mutes the sandboxed agent completely:**
+1. Only raw, verified **NVIDIA OpenShell OCSF metadata** (`host`, `port`, `method`, `binary`, `reason` — 0% untrusted email text) enters our out-of-process **Whispering Model Gate** (`engine/whisper_gate.py` → `qwen4:35b-a3b`).
+2. A **deterministic capability pre-check** hard-blocks JIT leases for internal/private/forbidden hosts, write methods (`POST`/`PUT`/`DELETE`), or non-`/usr/bin/curl` binaries *before* an Approve button is even rendered.
+3. For a low-risk read-only `GET` endpoint (e.g., `open.er-api.com:443`), the gate whispers a calm 1-sentence verdict (with optional browser Voice Whisper) and lets you click **Approve 60s JIT Lease**, executing **`openshell policy update clawvault-live --add-endpoint open.er-api.com:443:read-only:rest:enforce --rule-name jit_fx_fallback --binary /usr/bin/curl --wait`** live without restarting the sandbox (`BLOCKED → HTTP 200 ALLOWED`), then automatically revoking back to strict `clawvault-policy.yaml` after 60 seconds (or instantly on click → `BLOCKED` again!).
+
 ## Demo
 
 <!-- Replace this placeholder with your recorded 2-minute demo video link / embed -->

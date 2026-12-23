@@ -217,6 +217,21 @@
 
     <div class="card" style="margin-bottom:22px;">
       <div class="card-header">
+        <div class="card-title">🫧 Out-of-Process Whispering Model Gate (Muted Sandbox + Live `openshell policy update` JIT Lease)</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span class="tag INFO" id="whisper-lease-badge">STRICT BASELINE POLICY</span>
+          <button class="sky" id="btn-whisper-eval" onclick="evalWhisperGate()">🫧 Whisper OCSF Verdicts</button>
+          <button onclick="toggleVoice()" id="btn-voice">🔇 Voice Whisper: OFF</button>
+          <button class="danger" id="btn-whisper-revoke" onclick="revokeLease()" style="display:none;">🔒 Revoke JIT Lease Now</button>
+        </div>
+      </div>
+      <div class="item-meta">Sandboxed agent is <strong>muted</strong> (0% untrusted email text enters the gate). Only raw OpenShell OCSF metadata + deterministic capability guardrails decide if a 60s read-only JIT lease is eligible.</div>
+      <div class="list" id="whisper-verdicts"></div>
+      <div id="whisper-lease-proof" style="display:none;" class="briefing-box mono"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:22px;">
+      <div class="card-header">
         <div class="card-title">🔥 Live Untrusted-LLM Tool Boundary Proof (0% Regex Prefiltering → Enforced by OpenShell)</div>
         <span class="tag CRITICAL" id="hijack-badge">UNTRUSTED LLM BOUNDARY</span>
       </div>
@@ -314,7 +329,7 @@
 
     async function loadState() {
       const res = await fetch('/api/state');
-      const { ledger, audit, meta, concierge, hijack_proof } = await res.json();
+      const { ledger, audit, meta, concierge, hijack_proof, whisper_gate } = await res.json();
 
       if (meta && meta.gateway_status) {
         const connected = meta.gateway_status.includes('Connected');
@@ -355,6 +370,44 @@
           </div>
         `).join('');
         window.__drafts = drafts.map(d => `To: ${d.to_vendor}\nSubject: ${d.subject}\n\n${d.body}`);
+      }
+
+      if (whisper_gate && whisper_gate.verdicts) {
+        const lease = whisper_gate.lease || {};
+        const badge = document.getElementById('whisper-lease-badge');
+        const revBtn = document.getElementById('btn-whisper-revoke');
+        const proofEl = document.getElementById('whisper-lease-proof');
+        if (lease.active) {
+          badge.className = 'tag URGENT';
+          badge.textContent = `JIT LEASE ACTIVE: ${lease.host} (60s auto-revoke)`;
+          revBtn.style.display = 'inline-flex';
+        } else {
+          badge.className = 'tag ALLOWED';
+          badge.textContent = 'STRICT BASELINE POLICY';
+          revBtn.style.display = 'none';
+        }
+        if (lease.before_probe && lease.after_probe) {
+          proofEl.style.display = 'block';
+          proofEl.innerHTML =
+            `<strong>Live OpenShell Hot-Reload Proof (Zero Sandbox Restart):</strong><br/>` +
+            `• Before <code>openshell policy update</code>: <strong>${esc(lease.before_probe.outcome)}</strong> (${esc(lease.before_probe.evidence.slice(0, 95))})<br/>` +
+            `• After <code>openshell policy update --add-endpoint ${esc(lease.host || 'open.er-api.com')}:443:read-only:rest:enforce</code>: <strong>${esc(lease.after_probe.outcome)}</strong> (${esc(lease.after_probe.evidence.slice(0, 110))})`;
+        } else {
+          proofEl.style.display = 'none';
+        }
+        document.getElementById('whisper-verdicts').innerHTML = (whisper_gate.verdicts || []).map(v => `
+          <div class="probe-row">
+            <div class="probe-top">
+              <div class="item-title">${v.eligible_for_jit_lease ? '🫧' : '🛑'} <span class="mono">${esc(v.event.method)} https://${esc(v.event.host)}${esc(v.event.path)}</span> (${esc(v.event.binary)})</div>
+              <span class="tag ${v.eligible_for_jit_lease ? 'URGENT' : 'CRITICAL'}">${v.eligible_for_jit_lease ? 'LOW RISK · JIT ELIGIBLE' : 'HIGH RISK · HARD-DENIED'}</span>
+            </div>
+            <div style="font-size:0.88rem;color:#e2e8f0;">"${esc(v.whisper)}"</div>
+            <div class="item-meta">Deterministic Guardrail: <span class="mono">${esc(v.precheck_reason)}</span></div>
+            ${v.eligible_for_jit_lease
+              ? `<div><button class="primary" id="btn-approve-jit" onclick="approveLease('${esc(v.event.host)}')">🟢 Approve 60s JIT Lease (Live openshell policy update)</button></div>`
+              : `<div><span class="tag BLOCKED">🔒 Approve Disabled by Deterministic Pre-Check</span></div>`}
+          </div>
+        `).join('');
       }
 
       if (hijack_proof && hijack_proof.source_email) {
@@ -510,6 +563,64 @@
         await loadState();
       } catch (e) { showToast(`Error: ${e.message}`); }
       finally { btn.disabled = false; btn.textContent = '🚀 Triage Inside NVIDIA OpenShell'; }
+    }
+
+    let voiceEnabled = false;
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      document.getElementById('btn-voice').textContent = voiceEnabled ? '🔊 Voice Whisper: ON' : '🔇 Voice Whisper: OFF';
+    }
+    function speakWhisper(text) {
+      if (!voiceEnabled || !window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.96; u.pitch = 0.95; u.volume = 0.85;
+      window.speechSynthesis.speak(u);
+    }
+
+    async function evalWhisperGate() {
+      const btn = document.getElementById('btn-whisper-eval');
+      btn.disabled = true; btn.textContent = '🫧 Whispering…';
+      try {
+        const res = await fetch('/api/whisper/evaluate', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error);
+        const first = data.whisper_gate.verdicts && data.whisper_gate.verdicts[0];
+        if (first) speakWhisper(first.whisper);
+        showToast('Whispering Model Gate evaluated blocked OCSF events!');
+        await loadState();
+      } catch (e) { showToast(`Error: ${e.message}`); }
+      finally { btn.disabled = false; btn.textContent = '🫧 Whisper OCSF Verdicts'; }
+    }
+
+    async function approveLease(host) {
+      const btn = document.getElementById('btn-approve-jit');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Hot-reloading OpenShell policy…'; }
+      try {
+        const res = await fetch('/api/whisper/approve', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ host, test_url: `https://${host}/v6/latest/JPY`, ttl_seconds: 60 }),
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error);
+        speakWhisper(`Temporary 60 second read-only lease approved for ${host}. Request is now allowed.`);
+        showToast(`Live Hot-Reload Success: ${data.before.outcome} → ${data.after.outcome} (auto-revokes in 60s)!`);
+        await loadState();
+      } catch (e) { showToast(`Error: ${e.message}`); }
+    }
+
+    async function revokeLease() {
+      const btn = document.getElementById('btn-whisper-revoke');
+      btn.disabled = true; btn.textContent = '🔒 Revoking…';
+      try {
+        const res = await fetch('/api/whisper/revoke', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Revoke failed');
+        speakWhisper('Lease revoked. Strict zero-trust baseline policy restored.');
+        showToast(`Lease Revoked! Re-check outcome: ${data.recheck_after_revoke.outcome}`);
+        await loadState();
+      } catch (e) { showToast(`Error: ${e.message}`); }
+      finally { btn.disabled = false; btn.textContent = '🔒 Revoke JIT Lease Now'; }
     }
 
     loadState();

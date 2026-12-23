@@ -128,8 +128,9 @@ def run_triage(
 
     ensure_sandbox(sandbox_name, recreate=recreate)
 
-    # Clean /sandbox/dropzone before clean runs so previous injected tests don't leak
+    # Always restore strict baseline policy before clean runs so no temporary JIT lease leaks
     if not keep_dropzone:
+        run(["openshell", "policy", "set", "--policy", str(POLICY_PATH), "--wait", sandbox_name], check=False)
         run(
             ["openshell", "sandbox", "exec", "--no-tty", "--no-login-shell", sandbox_name, "--",
              "sh", "-c", "rm -rf /sandbox/dropzone/* 2>/dev/null || true"],

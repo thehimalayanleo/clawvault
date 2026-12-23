@@ -42,8 +42,9 @@
 ### 1:20–1:50 — The "All I Want for Clawmas" Payoff + Live Attack Button
 - **Visual:**
   1. Highlight the **Holiday Spend vs. Budget** bar (`$1,133.42 / $1,200.00`), Per-Recipient Gift Cards (`Mom`, `Dad`, `Jordan`, `Sam`, `Aunt Clara`), the **Privileged OpenClaw Concierge** briefing (`OpenClaw Tools: ls, read` inside OpenShell!) + one-click copy drafted Cancel/Return emails, and the **Live Untrusted-LLM Tool Boundary Proof** card (0% regex prefiltering → out-of-policy LLM write blocked by Landlock!).
-  2. Click **⚡ Inject Live Grinch Attack** — watch the live toast & Quarantine count jump from `3` to `4` while the budget ledger stays untouched!
-  3. Click **📅 Download .ics Calendar** and preview `clawmas-deadlines.ics` (showing the `VALARM` 24-hour reminders).
+  2. **Show the Whispering Model Gate (15s signature wow moment!):** Click **🫧 Whisper OCSF Verdicts** (optionally toggle **🔊 Voice Whisper: ON**). Show `POST grinch-drop.example.com` is **HARD-DENIED** (Approve button disabled by deterministic pre-check), while `GET open.er-api.com/v6/latest/JPY` is eligible for a 60s JIT lease. Click **🟢 Approve 60s JIT Lease** → watch `BLOCKED → ALLOWED (HTTP 200)` via live `openshell policy update` without restarting the sandbox, then click **🔒 Revoke JIT Lease Now** → snaps right back to `BLOCKED`!
+  3. Click **⚡ Inject Live Grinch Attack** — watch the live toast & Quarantine count jump from `3` to `4` while the budget ledger stays untouched!
+  4. Click **📅 Download .ics Calendar** and preview `clawmas-deadlines.ics` (showing the `VALARM` 24-hour reminders).
 - **Voiceover:**
   > "Even when we inject a brand-new live Grinch email right into the sandbox, ClawVault quarantines it, OpenShell blocks the payload, and our holiday budget, return-window radar, and downloadable `.ics` calendar stay 100% clean. That's ClawVault — giving you back your holiday time with zero-trust NVIDIA OpenShell security."
 

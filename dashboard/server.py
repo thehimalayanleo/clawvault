@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / "engine"))
 import openshell_runner  # noqa: E402
 import openclaw_concierge  # noqa: E402
 import llm_untrusted_test  # noqa: E402
+import whisper_gate  # noqa: E402
 
 OUT_DIR = ROOT / "output"
 DASHBOARD_HTML = ROOT / "dashboard" / "index.html"
@@ -65,6 +66,7 @@ class ClawVaultHandler(BaseHTTPRequestHandler):
                 "meta": read_json_safe(OUT_DIR / "openshell-meta.json", {}),
                 "concierge": read_json_safe(OUT_DIR / "openclaw-concierge.json", {}),
                 "hijack_proof": read_json_safe(OUT_DIR / "llm-hijack-proof.json", {}),
+                "whisper_gate": read_json_safe(OUT_DIR / "whisper-gate.json", {}),
                 "summary_md": (OUT_DIR / "summary.md").read_text(encoding="utf-8") if (OUT_DIR / "summary.md").exists() else "",
             })
             return
@@ -112,6 +114,34 @@ class ClawVaultHandler(BaseHTTPRequestHandler):
             try:
                 res = openclaw_concierge.run_openclaw_concierge()
                 self._send_json({"ok": True, "concierge": res})
+            except Exception as exc:
+                self._send_json({"ok": False, "error": str(exc)}, status=500)
+            return
+
+        if self.path == "/api/whisper/evaluate":
+            try:
+                res = whisper_gate.evaluate_gate_demo()
+                self._send_json({"ok": True, "whisper_gate": res})
+            except Exception as exc:
+                self._send_json({"ok": False, "error": str(exc)}, status=500)
+            return
+
+        if self.path == "/api/whisper/approve":
+            host = str(body.get("host", "open.er-api.com"))
+            test_url = str(body.get("test_url", f"https://{host}/v6/latest/JPY"))
+            ttl = int(body.get("ttl_seconds", 60))
+            try:
+                res = whisper_gate.grant_jit_lease(host=host, test_url=test_url, ttl_seconds=ttl)
+                self._send_json(res)
+            except Exception as exc:
+                self._send_json({"ok": False, "error": str(exc)}, status=400)
+            return
+
+        if self.path == "/api/whisper/revoke":
+            try:
+                rev = whisper_gate.revoke_jit_lease(reason="operator_click")
+                recheck = whisper_gate.probe_url_in_sandbox("https://open.er-api.com/v6/latest/JPY", "GET")
+                self._send_json({"ok": rev["ok"], "revoke": rev, "recheck_after_revoke": recheck})
             except Exception as exc:
                 self._send_json({"ok": False, "error": str(exc)}, status=500)
             return

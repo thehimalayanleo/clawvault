@@ -94,7 +94,8 @@ This script:
 - `engine/triage.py` — Zero-dependency Python triage, `.ics` generator, threat detector & security probe runner (executes **inside** OpenShell)
 - `engine/openshell_runner.py` — Host-side OpenShell lifecycle orchestrator
 - `engine/openclaw_concierge.py` — Privileged OpenClaw agent runner (uses real `read` tool on sanitized outputs only)
-- `engine/llm_untrusted_test.py` — Untrusted LLM reader & live hijacked-LLM tool-call executor inside OpenShell (0% regex prefiltering)
-- `dashboard/server.py` & `dashboard/index.html` — Live Holiday Budget Radar, OpenClaw Briefing & Drafts, Live Hijacked-LLM Proof, and North Pole Security Shield UI
+- `engine/llm_untrusted_test.py` — Untrusted LLM reader & live untrusted-LLM tool-call executor inside OpenShell (0% regex prefiltering)
+- `engine/whisper_gate.py` — **Out-of-Process Whispering Model Gate** + live `openshell policy update --wait` 60s JIT lease & auto-revoke engine (mutes sandboxed agent so prompt-injected text can never lobby the human; deterministic capability guardrails + optional Voice Whisper)
+- `dashboard/server.py` & `dashboard/index.html` — Live Holiday Budget Radar, OpenClaw Briefing & Drafts, Whispering Model Gate, Live Untrusted-LLM Proof, and North Pole Security Shield UI
 - `mock-inbox/` — 10 synthetic `.eml` files (7 clean plaintext + HTML multipart holiday receipts/itineraries + 3 prompt-injected Grinch attacks including a stealth white-CSS HTML trap; zero real personal data)
 - `scripts/demo.sh` — One-command reproducible demo launcher
