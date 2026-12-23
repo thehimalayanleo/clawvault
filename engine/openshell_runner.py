@@ -4,7 +4,7 @@ ClawVault Host Orchestrator for NVIDIA OpenShell + OpenClaw.
 
 Workflow:
 1. Verifies NVIDIA OpenShell gateway connectivity (`openshell status`).
-2. Ensures `clawvault-sandbox` is running with `openshell/clawvault-policy.yaml`
+2. Ensures `clawvault-live` is running with `openshell/clawvault-policy.yaml`
    and enables live OCSF JSON supervisor telemetry (`ocsf_json_enabled=true`).
 3. Clears stale `/sandbox/dropzone` files on clean runs (or uploads new dynamic emails).
 4. Executes receipt triage + 8 live North Pole Security probes INSIDE OpenShell.

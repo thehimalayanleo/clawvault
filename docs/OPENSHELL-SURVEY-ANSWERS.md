@@ -10,7 +10,7 @@ Submit at: https://dev.to/survey/openshell-feedback-survey-9c7dbf60
 
 ### What Worked Particularly Well
 1. **`openshell policy lint` is fast and genuinely helpful.** It caught invalid combinations (`access: read-only` + explicit L7 `rules:`) and deprecated keys (`tls: terminate`) offline in milliseconds with clear error messages.
-2. **L7 REST inspection + Binary Attribution are rock-solid.** In a single live sandbox (`clawvault-sandbox`), OpenShell allowed `GET /v1/latest` to `api.frankfurter.dev:443` from `/usr/bin/curl` (`HTTP 200`), returned `HTTP 403 Forbidden` to `POST /v1/latest` on the exact same host, and blocked `/usr/bin/python3.12` on the exact same `GET` URL (`Errno 13 Permission denied`) via `/proc/{pid}/exe` binary attribution.
+2. **L7 REST inspection + Binary Attribution are rock-solid.** In a single live sandbox (`clawvault-live`), OpenShell allowed `GET /v1/latest` to `api.frankfurter.dev:443` from `/usr/bin/curl` (`HTTP 200`), returned `HTTP 403 Forbidden` to `POST /v1/latest` on the exact same host, and blocked `/usr/bin/python3.12` on the exact same `GET` URL (`Errno 13 Permission denied`) via `/proc/{pid}/exe` binary attribution.
 3. **Linux Landlock `read_only` enforcement is airtight.** Even when `/sandbox/vault-ro` is intentionally POSIX-writable (`-rw-r--r-- sandbox:sandbox`), Landlock stops tampering with `Permission denied`.
 4. **Live OCSF JSON supervisor telemetry (`ocsf_json_enabled=true` + `openshell logs -n 80`)** gave us structured, auditable `HTTP:GET ALLOWED`, `HTTP:POST DENIED`, and `NET:REFUSE` verdicts we could stream directly into our Control Room dashboard.
 

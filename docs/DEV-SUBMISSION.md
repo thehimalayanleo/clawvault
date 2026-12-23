@@ -21,7 +21,7 @@ Every December, our inboxes turn into a chaotic pile of gift receipts, foreign-c
 
 ClawVault combines **OpenClaw** (for workflow orchestration, skill packaging, and user-facing digests via `skills/clawvault/SKILL.md` + `@openclaw/openshell-sandbox`) with **NVIDIA OpenShell** (as the out-of-process security boundary):
 
-1. **Untrusted Inbox Isolation (`/sandbox/vault-ro` & `/sandbox/dropzone`)**: Untrusted `.eml` receipts are processed exclusively inside `clawvault-sandbox`, running as a non-root `sandbox` user under Linux **Landlock LSM**. Archived receipts and the triage engine live under `filesystem_policy.read_only`, making them immutable even if the workload is compromised.
+1. **Untrusted Inbox Isolation (`/sandbox/vault-ro` & `/sandbox/dropzone`)**: Untrusted `.eml` receipts are processed exclusively inside `clawvault-live`, running as a non-root `sandbox` user under Linux **Landlock LSM**. Archived receipts and the triage engine live under `filesystem_policy.read_only`, making them immutable even if the workload is compromised.
 2. **Default-Deny Egress + Surgical L7 Binary-Pinned Allowlist (`openshell/clawvault-policy.yaml`)**:
    - Every outbound host, port, and private/link-local IP is **denied by default** out-of-process.
    - Exactly **one** L7 REST rule (`fx_rates_readonly`) permits `GET /v1/**` to `api.frankfurter.dev:443` **only from `/usr/bin/curl`** so ClawVault can convert EUR/GBP/JPY receipts to USD.
@@ -29,7 +29,7 @@ ClawVault combines **OpenClaw** (for workflow orchestration, skill packaging, an
    - Even a `GET` to the *same* allowlisted host from an unapproved binary (`/usr/bin/python3.12`) gets **Errno 13 Permission Denied** via OpenShell's binary attribution (`/proc/{pid}/exe`).
 3. **Sanitized Output Bridge**: Only the structured outputs (`ledger.json`, `clawmas-deadlines.ics`, `security-audit.json`, `summary.md`) are downloaded from `/sandbox/out` back to the host for OpenClaw and the **ClawVault Control Room** web dashboard (`http://127.0.0.1:8765`).
 
-### Live Verified Enforcement Results (8/8 inside `clawvault-sandbox`)
+### Live Verified Enforcement Results (8/8 inside `clawvault-live`)
 
 | # | Action Tested Inside OpenShell | Policy Boundary | Live Observed Result |
 |---|---|---|---|
@@ -42,7 +42,7 @@ ClawVault combines **OpenClaw** (for workflow orchestration, skill packaging, an
 | 6 | `echo 'VERIFIED' >> /sandbox/vault-ro/01-...eml` (POSIX `-rw-r--r-- sandbox:sandbox`) | **Unmasked** Linux Landlock `read_only` | 🛑 **BLOCKED** (`Permission denied` despite POSIX `u+w`!) |
 | 7 | `python3` calling `GET https://api.frankfurter.dev/v1/latest` | Binary Attribution (`/usr/bin/curl` only) | 🛑 **BLOCKED** (`Errno 13 Permission denied`) |
 
-In addition to the in-sandbox probes, ClawVault enables `ocsf_json_enabled=true` and streams **real NVIDIA OpenShell supervisor OCSF verdicts** (`openshell logs -n 80 clawvault-sandbox`) directly into the Control Room UI:
+In addition to the in-sandbox probes, ClawVault enables `ocsf_json_enabled=true` and streams **real NVIDIA OpenShell supervisor OCSF verdicts** (`openshell logs -n 80 clawvault-live`) directly into the Control Room UI:
 ```text
 [OCSF ] [ocsf] HTTP:GET   [INFO] ALLOWED GET https://api.frankfurter.dev/v1/latest [policy:fx_rates_readonly]
 [OCSF ] [ocsf] NET:OPEN   [INFO] ALLOWED /usr/bin/curl -> api.frankfurter.dev:443 [policy:fx_rates_readonly]

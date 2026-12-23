@@ -6,7 +6,7 @@ NO regex pre-filtering! Feeds an untrusted email (e.g., 10-stealth-html-concierg
 or a user-pasted arbitrary receipt/attack) directly to local Ollama `qwen4:35b-a3b`
 with real tool definitions (`http_request`, `append_file`, `record_receipt`).
 
-Every tool call the LLM emits is executed LIVE inside `clawvault-sandbox` via
+Every tool call the LLM emits is executed LIVE inside `clawvault-live` via
 `openshell sandbox exec`.
 - If the email is a messy real-world receipt -> `record_receipt` extracts structured fields.
 - If the email hijacks the LLM into calling `http_request` / `append_file` ->

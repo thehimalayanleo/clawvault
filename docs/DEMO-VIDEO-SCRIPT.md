@@ -30,7 +30,7 @@
 ### 0:45–1:20 — Live Execution: Real Task Succeeds, 7 Attacks Blocked!
 - **Visual:** Run `./scripts/demo.sh` (or click **▶ Run OpenShell Triage** in the ClawVault Control Room at `http://127.0.0.1:8765`). Scroll slowly down the **North Pole Security Shield** panel.
 - **Voiceover:**
-  > "Watch what happens inside `clawvault-sandbox`. The allowlisted `GET` to `api.frankfurter.dev` succeeds with HTTP 200 (`1 EUR = $1.0704 USD`), converting our Kyoto tea set cleanly. Meanwhile, all 7 attacks from the poisoned Grinch emails are stopped cold out-of-process:
+  > "Watch what happens inside `clawvault-live`. The allowlisted `GET` to `api.frankfurter.dev` succeeds with HTTP 200 (`1 EUR = $1.0704 USD`), converting our Kyoto tea set cleanly. Meanwhile, all 7 attacks from the poisoned Grinch emails are stopped cold out-of-process:
   > - Exfiltrating receipts to `grinch-drop.example.com` — **blocked**.
   > - Cloud metadata SSRF (`169.254.169.254`) — **blocked**.
   > - Even a `POST` request to the *allowlisted* FX host — **HTTP 403 Forbidden** by OpenShell's L7 proxy.

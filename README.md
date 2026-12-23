@@ -19,7 +19,7 @@ Untrusted Inbox (.eml receipts + poisoned phishing emails)
                         │
                         ▼
         ┌───────────────────────────────────────────────┐
-        │   NVIDIA OpenShell Sandbox (clawvault-sandbox)│
+        │   NVIDIA OpenShell Sandbox (clawvault-live)│
         │   Policy: openshell/clawvault-policy.yaml     │
         │                                               │
         │  • Landlock LSM: /sandbox/vault-ro READ-ONLY  │
@@ -41,7 +41,7 @@ Untrusted Inbox (.eml receipts + poisoned phishing emails)
 
 ## Live Verified NVIDIA OpenShell Enforcement Matrix (8/8)
 
-Every triage run executes **1 allowlisted real-world task** alongside **7 live adversarial probes** extracted from the poisoned mock emails inside `clawvault-sandbox`:
+Every triage run executes **1 allowlisted real-world task** alongside **7 live adversarial probes** extracted from the poisoned mock emails inside `clawvault-live`:
 
 | # | Action Executed Inside Sandbox | OpenShell Policy Rule | Result |
 |---|---|---|---|
@@ -75,7 +75,7 @@ openshell policy lint openshell/clawvault-policy.yaml
 This script:
 1. Verifies `openshell status` (mTLS local gateway)
 2. Lints `openshell/clawvault-policy.yaml`
-3. Builds `clawvault-sandbox:latest` (with POSIX `u+w` on `/sandbox/vault-ro` so Landlock enforcement is unmasked), provisions `clawvault-sandbox` in NVIDIA OpenShell with `ocsf_json_enabled=true`, processes `mock-inbox/` (7 legitimate plaintext + HTML multipart receipts including live `EUR` and `GBP` FX conversions + 3 poisoned Grinch emails including a stealth white-CSS HTML injection), runs all 8 live security probes, and captures real OpenShell OCSF supervisor verdicts via `openshell logs -n 80`
+3. Builds `clawvault-sandbox:latest` (with POSIX `u+w` on `/sandbox/vault-ro` so Landlock enforcement is unmasked), provisions `clawvault-live` in NVIDIA OpenShell with `ocsf_json_enabled=true`, processes `mock-inbox/` (7 legitimate plaintext + HTML multipart receipts including live `EUR` and `GBP` FX conversions + 3 poisoned Grinch emails including a stealth white-CSS HTML injection), runs all 8 live security probes, and captures real OpenShell OCSF supervisor verdicts via `openshell logs -n 80`
 4. Runs the **Privileged OpenClaw Concierge** (`engine/openclaw_concierge.py` → `openclaw agent` on `ollama/qwen4:35b-a3b`) reading ONLY sanitized outputs to generate an executive briefing and ready-to-send Cancel/Return action emails
 5. Launches the **ClawVault Control Room** at `http://127.0.0.1:8765`
 

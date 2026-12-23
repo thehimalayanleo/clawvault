@@ -168,7 +168,7 @@
       </div>
       <div class="badges">
         <span class="pill live"><span class="dot"></span><span id="os-status">NVIDIA OpenShell: Connecting…</span></span>
-        <span class="pill mono" id="sb-name">sandbox: clawvault-sandbox</span>
+        <span class="pill mono" id="sb-name">sandbox: clawvault-live</span>
       </div>
       <div class="actions">
         <button class="primary" id="btn-run" onclick="runTriage()">▶ Clean OpenShell Run</button>
@@ -321,7 +321,7 @@
         document.getElementById('os-status').textContent = connected
           ? 'NVIDIA OpenShell: Connected (mTLS)'
           : 'NVIDIA OpenShell: Standby';
-        document.getElementById('sb-name').textContent = `sandbox: ${meta.sandbox_name || 'clawvault-sandbox'}`;
+        document.getElementById('sb-name').textContent = `sandbox: ${meta.sandbox_name || 'clawvault-live'}`;
         document.getElementById('policy-view').textContent = meta.active_policy || '';
 
         const verdicts = meta.supervisor_verdicts || [];

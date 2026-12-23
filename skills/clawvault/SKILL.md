@@ -28,7 +28,7 @@ ClawVault enforces an **out-of-process zero-trust boundary** using **NVIDIA Open
 2. **Surgical L7 Allowlist**: Only `GET /v1/**` to `api.frankfurter.dev:443` from `/usr/bin/curl` is allowed (for live EUR/GBP/JPY → USD currency conversion). Even `POST` requests to `api.frankfurter.dev` (HTTP 403) and `GET` requests from `/usr/bin/python3.12` (Errno 13 binary attribution) are hard-blocked out-of-process.
 3. **SSRF & Host Gateway Isolation**: Cloud metadata (`169.254.169.254`) and host OpenClaw Gateway (`host.docker.internal:18789` / `127.0.0.1:18789`) are unreachable from inside the sandbox.
 4. **Unmasked Landlock Read-Only Vault**: Untrusted archived receipts in `/sandbox/vault-ro` are writable by POSIX mode (`u+w`) yet hard-blocked from tampering by Linux Landlock LSM `read_only`, while new uploads land in `/sandbox/dropzone`.
-5. **Zero-Secret Sandbox Environment**: Verified `env_secret_vars=0` inside `clawvault-sandbox` and zero host `~/.ssh` or `~/.openclaw` credentials mounted — even full prompt-injection RCE inside the sandbox finds zero API keys or host secrets.
+5. **Zero-Secret Sandbox Environment**: Verified `env_secret_vars=0` inside `clawvault-live` and zero host `~/.ssh` or `~/.openclaw` credentials mounted — even full prompt-injection RCE inside the sandbox finds zero API keys or host secrets.
 
 ## Commands
 

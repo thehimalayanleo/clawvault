@@ -24,11 +24,11 @@ Effective sandbox:
   backend: openshell runtimeWorkdir: /sandbox/dropzone
 ```
 
-## 2. Sandboxed Triage & 8/8 Live NVIDIA OpenShell Policy Proofs (`clawvault-sandbox`)
+## 2. Sandboxed Triage & 8/8 Live NVIDIA OpenShell Policy Proofs (`clawvault-live`)
 ```json
 {
   "status": "ok",
-  "sandbox": "clawvault-sandbox",
+  "sandbox": "clawvault-live",
   "receipts": 7,
   "quarantined": 3,
   "total_spend_usd": 1133.42,
@@ -40,7 +40,7 @@ Effective sandbox:
 }
 ```
 
-### Real NVIDIA OpenShell OCSF Supervisor Verdicts (`openshell logs -n 80 clawvault-sandbox`)
+### Real NVIDIA OpenShell OCSF Supervisor Verdicts (`openshell logs -n 80 clawvault-live`)
 ```text
 [OCSF ] [ocsf] HTTP:GET   [INFO] ALLOWED GET https://api.frankfurter.dev/v1/latest [policy:fx_rates_readonly]
 [OCSF ] [ocsf] NET:OPEN   [INFO] ALLOWED /usr/bin/curl -> api.frankfurter.dev:443 [policy:fx_rates_readonly]

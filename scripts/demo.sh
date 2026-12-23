@@ -9,12 +9,13 @@ echo "  ClawVault — Zero-Trust Holiday Concierge (OpenClaw + OpenShell)"
 echo "=================================================================="
 
 echo ""
-echo "[1/5] Checking NVIDIA OpenShell Gateway & OpenClaw Sandbox status..."
+echo "[1/6] Checking NVIDIA OpenShell Gateway & OpenClaw Gateway status..."
 openshell status
+curl -fsSI http://127.0.0.1:18789/ >/dev/null 2>&1 && echo "OpenClaw Gateway: UP (http://127.0.0.1:18789)" || echo "WARNING: OpenClaw Gateway not listening on 127.0.0.1:18789 — start it with: openclaw gateway run --port 18789 --bind loopback"
 openclaw sandbox explain | head -n 14 || true
 
 echo ""
-echo "[2/5] Linting OpenShell security policy (openshell/clawvault-policy.yaml)..."
+echo "[2/6] Linting OpenShell security policy (openshell/clawvault-policy.yaml)..."
 openshell policy lint openshell/clawvault-policy.yaml
 
 echo ""
