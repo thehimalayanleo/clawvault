@@ -99,7 +99,7 @@ Security isn't bolted onto ClawVault as an afterthought; **it is the reason a pe
 
 ## Setup
 
-- **Repository:** https://github.com/thehimalayanleo/clawvault *(set to Public before final judging)*
+- **Public Repository:** https://github.com/thehimalayanleo/clawvault
 - **OpenClaw Skill:** `skills/clawvault/SKILL.md`
 - **NVIDIA OpenShell Policy:** `openshell/clawvault-policy.yaml`
 
