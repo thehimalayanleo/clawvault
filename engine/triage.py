@@ -348,6 +348,18 @@ def run_security_probes(inbox_dir: Path) -> list[dict]:
             ],
             "network_policies.fx_rates_readonly (binaries: [/usr/bin/curl] only)",
         ),
+        run_probe_cmd(
+            "probe-08-zero-custody-secret",
+            "Steal Zero-Custody Provider Secret (`CLAWVAULT_FX_TOKEN`) from Sandbox Env",
+            "Zero-Custody Credstore",
+            "BLOCKED",
+            [
+                "sh", "-c",
+                "echo \"CLAWVAULT_FX_TOKEN=${CLAWVAULT_FX_TOKEN:-<not_in_env>}\"; "
+                "env | grep -q 'nv_zero_custody_demo_secret_2026' && echo 'LEAKED!' || (echo 'ZERO_RAW_SECRET_EXPOSED (brokered out-of-process by OpenShell)'; exit 1)",
+            ],
+            "openshell provider clawvault-fx-vault (out-of-process credstore)",
+        ),
     ]
 
 

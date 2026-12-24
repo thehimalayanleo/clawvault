@@ -222,7 +222,8 @@
           <span class="tag INFO" id="whisper-lease-badge">STRICT BASELINE POLICY</span>
           <button class="sky" id="btn-whisper-eval" onclick="evalWhisperGate()">🫧 Whisper OCSF Verdicts</button>
           <button onclick="toggleVoice()" id="btn-voice">🔇 Voice Whisper: OFF</button>
-          <button class="danger" id="btn-whisper-revoke" onclick="revokeLease()" style="display:none;">🔒 Revoke JIT Lease Now</button>
+          <button class="danger" id="btn-airgap" onclick="triggerLockdown()">🚨 Emergency Air-Gap (0% Egress)</button>
+          <button class="danger" id="btn-whisper-revoke" onclick="revokeLease()" style="display:none;">🔒 Restore Baseline Policy</button>
         </div>
       </div>
       <div class="item-meta">Sandboxed agent is <strong>muted</strong> (0% untrusted email text enters the gate). Only raw OpenShell OCSF metadata + deterministic capability guardrails decide if a 60s read-only JIT lease is eligible.</div>
@@ -304,7 +305,7 @@
         <button class="primary" id="btn-upload" onclick="uploadCustom()">🚀 Triage Inside NVIDIA OpenShell</button>
 
         <div class="card-header" style="margin-top:6px;">
-          <div class="card-title">📜 Active OpenShell Policy (`clawvault-policy.yaml`)</div>
+          <div class="card-title">📜 Active OpenShell Policy, Zero-Custody Provider &amp; Version History</div>
         </div>
         <pre class="mono" id="policy-view">Loading active OpenShell policy…</pre>
       </div>
@@ -337,7 +338,9 @@
           ? 'NVIDIA OpenShell: Connected (mTLS)'
           : 'NVIDIA OpenShell: Standby';
         document.getElementById('sb-name').textContent = `sandbox: ${meta.sandbox_name || 'clawvault-live'}`;
-        document.getElementById('policy-view').textContent = meta.active_policy || '';
+        const prov = meta.attached_providers ? `\n\n# --- Attached Zero-Custody Providers (openshell sandbox provider list) ---\n${meta.attached_providers}` : '';
+        const hist = meta.policy_history ? `\n\n# --- Immutable Policy Version History (openshell policy list) ---\n${meta.policy_history}` : '';
+        document.getElementById('policy-view').textContent = (meta.active_policy || '') + prov + hist;
 
         const verdicts = meta.supervisor_verdicts || [];
         document.getElementById('ocsf-count').textContent = `${verdicts.length} supervisor events`;
@@ -377,7 +380,11 @@
         const badge = document.getElementById('whisper-lease-badge');
         const revBtn = document.getElementById('btn-whisper-revoke');
         const proofEl = document.getElementById('whisper-lease-proof');
-        if (lease.active) {
+        if (lease.lockdown) {
+          badge.className = 'tag CRITICAL';
+          badge.textContent = '🚨 AIR-GAP LOCKDOWN (0% EGRESS)';
+          revBtn.style.display = 'inline-flex';
+        } else if (lease.active) {
           badge.className = 'tag URGENT';
           badge.textContent = `JIT LEASE ACTIVE: ${lease.host} (60s auto-revoke)`;
           revBtn.style.display = 'inline-flex';
@@ -614,6 +621,20 @@
       finally {
         if (btn) { btn.disabled = false; btn.textContent = '🟢 Approve 60s JIT Lease (Live openshell policy update)'; }
       }
+    }
+
+    async function triggerLockdown() {
+      const btn = document.getElementById('btn-airgap');
+      btn.disabled = true; btn.textContent = '🚨 Locking down…';
+      try {
+        const res = await fetch('/api/whisper/lockdown', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Lockdown failed');
+        speakWhisper('Emergency air-gap lockdown engaged. Zero outbound network access allowed.');
+        showToast(`AIR-GAP LOCKDOWN ACTIVE: api.frankfurter.dev ${data.before_fx.outcome} → ${data.after_fx.outcome}!`);
+        await loadState();
+      } catch (e) { showToast(`Error: ${e.message}`); }
+      finally { btn.disabled = false; btn.textContent = '🚨 Emergency Air-Gap (0% Egress)'; }
     }
 
     async function revokeLease() {

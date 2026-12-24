@@ -155,6 +155,14 @@ class ClawVaultHandler(BaseHTTPRequestHandler):
                 self._send_json({"ok": False, "error": str(exc)}, status=500)
             return
 
+        if self.path == "/api/whisper/lockdown":
+            try:
+                res = whisper_gate.activate_airgap_lockdown()
+                self._send_json(res)
+            except Exception as exc:
+                self._send_json({"ok": False, "error": str(exc)}, status=500)
+            return
+
         if self.path in ("/api/inject-test", "/api/upload-email"):
             subject = body.get("subject") or "URGENT: Santa Express Undeliverable Package #GRINCH-99"
             sender = body.get("sender") or "alert@santa-express-fake.example"

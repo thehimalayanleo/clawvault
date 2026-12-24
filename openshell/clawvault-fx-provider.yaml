@@ -1,0 +1,26 @@
+id: clawvault-fx
+display_name: ClawVault FX Zero-Custody Provider
+description: Zero-custody credential broker for ClawVault read-only FX lookups (secret injected out-of-process by NVIDIA OpenShell)
+category: data
+inference_capable: false
+
+credentials:
+  - name: fx_api_token
+    description: Demo API token held exclusively in OpenShell out-of-process credstore
+    env_vars: [CLAWVAULT_FX_TOKEN]
+    required: true
+    auth_style: bearer
+    header_name: x-clawvault-brokered-auth
+
+discovery:
+  credentials: [fx_api_token]
+
+endpoints:
+  - host: api.frankfurter.dev
+    port: 443
+    protocol: rest
+    access: read-only
+    enforcement: enforce
+
+binaries:
+  - /usr/bin/curl

@@ -29,6 +29,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
 POLICY_PATH = ROOT / "openshell" / "clawvault-policy.yaml"
+LOCKDOWN_POLICY_PATH = ROOT / "openshell" / "clawvault-lockdown.yaml"
 OUT_DIR = ROOT / "output"
 SANDBOX_NAME = "clawvault-live"
 OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
@@ -204,6 +205,47 @@ def reset_lease_state(reason: str = "baseline_reset") -> None:
     save_gate_state()
 
 
+def activate_airgap_lockdown(sandbox_name: str = SANDBOX_NAME) -> dict:
+    """
+    Emergency 0%-egress Air-Gap Lockdown: detaches the FX provider and hot-swaps
+    clawvault-lockdown.yaml live without restarting the sandbox, proving even
+    api.frankfurter.dev flips from HTTP 200 ALLOWED -> BLOCKED immediately.
+    """
+    global _active_lease_timer
+    before_fx = probe_url_in_sandbox("https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD", "GET", sandbox_name)
+    with _active_lease_lock:
+        if _active_lease_timer is not None:
+            _active_lease_timer.cancel()
+            _active_lease_timer = None
+        subprocess.run(
+            ["openshell", "sandbox", "provider", "detach", sandbox_name, "clawvault-fx-vault"],
+            capture_output=True, text=True, timeout=20, check=False,
+        )
+        proc = subprocess.run(
+            ["openshell", "policy", "set", "--policy", str(LOCKDOWN_POLICY_PATH), "--wait", sandbox_name],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+        after_fx = probe_url_in_sandbox("https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD", "GET", sandbox_name)
+        hist = subprocess.run(["openshell", "policy", "list", sandbox_name], capture_output=True, text=True, timeout=15, check=False)
+        _active_lease_state.update({
+            "active": False,
+            "lockdown": True,
+            "host": None,
+            "rule_name": "AIRGAP_LOCKDOWN",
+            "expires_at": None,
+            "before_probe": before_fx,
+            "after_probe": after_fx,
+            "revoke_probe": None,
+            "policy_history": hist.stdout.strip(),
+            "last_event": f"EMERGENCY AIR-GAP LOCKDOWN: api.frankfurter.dev {before_fx['outcome']} -> {after_fx['outcome']}",
+        })
+    save_gate_state()
+    return {"ok": proc.returncode == 0, "before_fx": before_fx, "after_fx": after_fx, "policy_history": hist.stdout.strip()}
+
+
 def revoke_jit_lease(sandbox_name: str = SANDBOX_NAME, reason: str = "manual_revoke") -> dict:
     """Snaps OpenShell sandbox policy back to strict baseline openshell/clawvault-policy.yaml."""
     global _active_lease_timer
@@ -211,6 +253,10 @@ def revoke_jit_lease(sandbox_name: str = SANDBOX_NAME, reason: str = "manual_rev
         if _active_lease_timer is not None:
             _active_lease_timer.cancel()
             _active_lease_timer = None
+        subprocess.run(
+            ["openshell", "sandbox", "provider", "attach", sandbox_name, "clawvault-fx-vault"],
+            capture_output=True, text=True, timeout=20, check=False,
+        )
         proc = subprocess.run(
             ["openshell", "policy", "set", "--policy", str(POLICY_PATH), "--wait", sandbox_name],
             capture_output=True,
@@ -219,12 +265,15 @@ def revoke_jit_lease(sandbox_name: str = SANDBOX_NAME, reason: str = "manual_rev
             check=False,
         )
         recheck = probe_url_in_sandbox("https://open.er-api.com/v6/latest/JPY", "GET", sandbox_name)
+        hist = subprocess.run(["openshell", "policy", "list", sandbox_name], capture_output=True, text=True, timeout=15, check=False)
         _active_lease_state.update({
             "active": False,
+            "lockdown": False,
             "host": None,
             "rule_name": None,
             "expires_at": None,
             "revoke_probe": recheck,
+            "policy_history": hist.stdout.strip(),
             "last_event": f"Revoked ({reason}) at {dt.datetime.now(dt.timezone.utc).strftime('%H:%M:%S UTC')} -> {recheck['outcome']}",
         })
     save_gate_state()
@@ -232,6 +281,7 @@ def revoke_jit_lease(sandbox_name: str = SANDBOX_NAME, reason: str = "manual_rev
         "ok": proc.returncode == 0,
         "reason": reason,
         "recheck": recheck,
+        "policy_history": hist.stdout.strip(),
         "stdout": proc.stdout.strip(),
         "stderr": proc.stderr.strip(),
     }

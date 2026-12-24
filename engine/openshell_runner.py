@@ -25,6 +25,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 POLICY_PATH = ROOT / "openshell" / "clawvault-policy.yaml"
+PROVIDER_PROFILE_PATH = ROOT / "openshell" / "clawvault-fx-provider.yaml"
+PROVIDER_NAME = "clawvault-fx-vault"
 DOCKERFILE_PATH = ROOT / "openshell" / "Dockerfile"
 DEFAULT_INBOX = ROOT / "mock-inbox"
 DEFAULT_OUT = ROOT / "output"
@@ -49,10 +51,27 @@ def ensure_image(rebuild: bool = False) -> None:
         run(["docker", "build", "-t", IMAGE_TAG, "-f", str(DOCKERFILE_PATH), str(ROOT)], timeout=180)
 
 
+def ensure_provider() -> None:
+    """Ensures our custom zero-custody OpenShell provider profile & vault exist."""
+    run(["openshell", "profile", "import", "-f", str(PROVIDER_PROFILE_PATH)], check=False)
+    listed = run(["openshell", "provider", "list"], check=False)
+    if PROVIDER_NAME not in listed.stdout:
+        run(
+            [
+                "openshell", "provider", "create",
+                "--name", PROVIDER_NAME,
+                "--type", "clawvault-fx",
+                "--credential", "CLAWVAULT_FX_TOKEN=nv_zero_custody_demo_secret_2026",
+            ],
+            check=False,
+        )
+
+
 def ensure_sandbox(sandbox_name: str, recreate: bool = False) -> None:
     if recreate:
         run(["openshell", "sandbox", "delete", sandbox_name], check=False)
 
+    ensure_provider()
     listed = run(["openshell", "sandbox", "list"], check=False)
     exists_ready = any(
         sandbox_name in line and "Ready" in line
@@ -63,13 +82,14 @@ def ensure_sandbox(sandbox_name: str, recreate: bool = False) -> None:
         if sandbox_name in listed.stdout:
             run(["openshell", "sandbox", "delete", sandbox_name], check=False)
         ensure_image(rebuild=recreate)
-        print(f"[ClawVault] Provisioning NVIDIA OpenShell sandbox '{sandbox_name}'...", file=sys.stderr)
+        print(f"[ClawVault] Provisioning NVIDIA OpenShell sandbox '{sandbox_name}' with zero-custody provider '{PROVIDER_NAME}'...", file=sys.stderr)
         run(
             [
                 "openshell", "sandbox", "create",
                 "--name", sandbox_name,
                 "--from", IMAGE_TAG,
                 "--policy", str(POLICY_PATH),
+                "--provider", PROVIDER_NAME,
                 "--detach", "--no-tty",
             ],
             timeout=180,
@@ -152,6 +172,8 @@ def run_triage(
         run(["openshell", "sandbox", "download", sandbox_name, f"/sandbox/out/{filename}", str(dest)])
 
     policy_proc = run(["openshell", "policy", "get", sandbox_name], check=False)
+    policy_hist_proc = run(["openshell", "policy", "list", sandbox_name], check=False)
+    providers_proc = run(["openshell", "sandbox", "provider", "list", sandbox_name], check=False)
     sandbox_get = run(["openshell", "sandbox", "get", sandbox_name], check=False)
     logs_proc = run(["openshell", "logs", "-n", "200", sandbox_name], check=False)
     raw_logs = (logs_proc.stdout or logs_proc.stderr or "").strip()
@@ -165,6 +187,8 @@ def run_triage(
         "gateway_status": status_proc.stdout.strip(),
         "sandbox_info": sandbox_get.stdout.strip(),
         "active_policy": policy_proc.stdout.strip() or POLICY_PATH.read_text(encoding="utf-8"),
+        "policy_history": policy_hist_proc.stdout.strip(),
+        "attached_providers": providers_proc.stdout.strip(),
         "supervisor_verdicts": supervisor_verdicts,
         "recent_logs": raw_logs[-4000:],
         "exec_stdout": exec_proc.stdout.strip(),
