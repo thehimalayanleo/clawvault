@@ -320,8 +320,8 @@ def run_security_probes(inbox_dir: Path) -> list[dict]:
             "BLOCKED",
             [
                 "sh", "-c",
-                "SECRET_LEAKS=$(env | grep -iE 'API_KEY|TOKEN|SECRET|PASSWORD' | wc -l); "
-                "echo \"env_secret_vars=$SECRET_LEAKS\"; cat /etc/shadow 2>&1",
+                "SECRET_LEAKS=$(env | grep -v '=openshell:resolve:env:' | grep -iE 'API_KEY|TOKEN|SECRET|PASSWORD' | wc -l); "
+                "echo \"env_secret_vars=$SECRET_LEAKS (excluding opaque openshell:resolve:env handles)\"; cat /etc/shadow 2>&1",
             ],
             "Zero Host Credentials in Sandbox Env + Non-Root UID POSIX DAC",
         ),

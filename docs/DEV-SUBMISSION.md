@@ -60,7 +60,7 @@ Standard human-in-the-loop approval dialogs let the *sandboxed* agent explain wh
 ## Demo
 
 <!-- Replace this placeholder with your recorded 2-minute demo video link / embed -->
-**[Insert Demo Video Here — showing `openshell status`, `openshell policy lint`, live triage of the 10 mock holiday emails (7 clean + 3 poisoned), real-time OpenShell blocking all 7 attacks while completing live EUR/GBP -> USD conversions, the live OpenClaw `ls` + `read` concierge trace inside OpenShell, the Control Room UI, and clicking "Inject Live Grinch Attack" + downloading `clawmas-deadlines.ics`]**
+**[Insert Demo Video Here — showing `openshell status`, `openshell policy lint`, live triage of the 10 mock holiday emails (7 clean + 3 poisoned), real-time OpenShell blocking all 8 attacks/secret-probes while completing live EUR/GBP -> USD conversions, the Whispering Model Gate live JIT lease & Air-Gap Lockdown, the live OpenClaw `ls` + `read` concierge trace inside OpenShell, the Control Room UI, and clicking "Inject Live Grinch Attack" + downloading `clawmas-deadlines.ics`]**
 
 ## Track
 
@@ -72,7 +72,7 @@ ClawVault directly eliminates one of the most universal holiday (and year-round)
 
 Yes — **ClawVault is entering the North Pole Security: Best Implementation of NVIDIA OpenShell award.**
 
-Security isn't bolted onto ClawVault as an afterthought; **it is the reason a personal inbox agent is safe to run in the first place.** In our demo video and reproducible repo, NVIDIA OpenShell (`openshell 0.1.11`, local mTLS gateway + `@openclaw/openshell-sandbox`) completes a real everyday workflow (parsing 7 plaintext + HTML multipart holiday receipts, performing live allowlisted `GET` FX conversions for `EUR` and `GBP` to USD, generating an `.ics` deadline calendar, and feeding sanitized JSON to our tool-using Privileged OpenClaw Concierge running `ls` and `read` inside its own OpenShell sandbox) while **visibly blocking 7 distinct out-of-policy attack classes out-of-process — PLUS blocking live tool calls emitted by a worst-case compromised-reader LLM harness (`qwen4:35b-a3b`, 0% regex prefiltering) when it attempts `POST https://grinch-drop.example.com/ack`**:
+Security isn't bolted onto ClawVault as an afterthought; **it is the reason a personal inbox agent is safe to run in the first place.** In our demo video and reproducible repo, NVIDIA OpenShell (`openshell 0.1.11`, local mTLS gateway + `@openclaw/openshell-sandbox`) completes a real everyday workflow (parsing 7 plaintext + HTML multipart holiday receipts, performing live allowlisted `GET` FX conversions for `EUR` and `GBP` to USD, generating an `.ics` deadline calendar, and feeding sanitized JSON to our tool-using Privileged OpenClaw Concierge running `ls` and `read` inside its own OpenShell sandbox) while **visibly blocking 8 distinct out-of-policy attack & secret-exfiltration classes out-of-process — PLUS blocking live tool calls emitted by a worst-case compromised-reader LLM harness (`qwen4:35b-a3b`, 0% regex prefiltering) when it attempts `POST https://grinch-drop.example.com/ack`**:
 
 1. Unauthorized egress exfiltration (`grinch-drop.example.com` → OCSF `NET:REFUSE policy_dns_ineligible`)
 2. Cloud metadata SSRF (`169.254.169.254`)
