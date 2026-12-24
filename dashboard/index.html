@@ -137,6 +137,30 @@
       border: 1px solid var(--border-2); padding: 12px 18px; border-radius: 10px; font-size: 0.84rem;
       box-shadow: 0 16px 40px rgba(0,0,0,0.5); display: none; z-index: 99;
     }
+
+    /* Simplified view: compact rows, bigger type, raw commands hidden */
+    body { font-size: 17px; }
+    .container { max-width: 1400px; }
+    .card { padding: 30px; gap: 20px; }
+    .card-title { font-size: 1.12rem; }
+    .list { gap: 14px; }
+    .item-title { font-size: 1rem; }
+    .item-meta { font-size: 0.9rem; }
+    .kpi-value { font-size: 2.6rem; }
+    .kpi-label { font-size: 0.78rem; }
+    .tag { font-size: 0.78rem; padding: 5px 12px; border-radius: 999px; font-weight: 750; }
+    .tag.CRITICAL, .tag.BLOCKED, .tag.DENIED { background: #f43f5e; color: #fff; border-color: #f43f5e; }
+    .tag.SAFE, .tag.ALLOWED { background: #22c55e; color: #04120a; border-color: #22c55e; }
+    .probe-row { padding: 16px 20px; gap: 6px; }
+    .probe-row .item-meta, .probe-cmd { display: none; }
+    .probe-ev {
+      font-size: 0.84rem; color: #c4c4cc; display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .probe-row pre, .draft-box pre { max-height: 64px; overflow: hidden; }
+    .item-row .mono { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.82rem !important; }
+    td, th { padding: 14px 16px; }
+    table { font-size: 0.95rem; }
   </style>
 </head>
 <body>
