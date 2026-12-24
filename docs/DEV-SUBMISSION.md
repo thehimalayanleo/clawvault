@@ -20,18 +20,16 @@ Every untrusted email runs inside a locked-down OpenShell sandbox. A separate **
 
 {% embed YOUR_YOUTUBE_URL_HERE %}
 
-Key moments in the ~105-second live demo:
+Key moments in the 65-second live demo:
 
 | Timestamp | What to look for |
 |---|---|
 | `0:00` | Live ClawVault Control Room: 7 clean receipts (`\$1,133 / \$1,200`), 3 quarantined traps, live EUR & GBP FX |
-| `0:12` | Privileged OpenClaw concierge (`ls`, `read` tools inside its own OpenShell sandbox) + drafted cancel/return emails |
-| `0:24` | Out-of-Process Whispering Model Gate (sandboxed agent muted; only OpenShell OCSF logs enter the gate) |
-| `0:34` | Live 60s JIT Lease click (`openshell policy update --wait`): `open.er-api.com` flips `BLOCKED` -> `HTTP 200` with zero restart |
-| `0:46` | 1-Click Emergency Air-Gap Lockdown: detaches FX provider & cuts egress to 0% (`api.frankfurter.dev`: `ALLOWED` -> `BLOCKED`) |
-| `0:56` | Restore Baseline Policy + scrolling 9/9 North Pole Security Shield & 17 filtered OCSF supervisor verdicts |
-| `1:16` | Unmasked Landlock proof (`POSIX -rw-r--r--` blocked), `python3.12` `Errno 13` binary pin, and zero-custody `openshell:resolve:env:...` handle |
-| `1:30` | Sanitized receipt ledger, quarantined white-CSS Grinch emails, and immutable `openshell policy list` version history |
+| `0:11` | Privileged OpenClaw concierge (`ls`, `read` tools inside its own OpenShell sandbox) + drafted cancel/return emails |
+| `0:22` | Out-of-Process Whispering Model Gate: `POST grinch-drop` HARD-DENIED, live 60s JIT Lease (`openshell policy update`) & 1-Click 0% Air-Gap Lockdown |
+| `0:34` | Unmasked Linux Landlock (`POSIX -rw-r--r--` blocked), `HTTP 403` L7 method block, `python3.12` `Errno 13` binary pin, and zero-custody `openshell:resolve:env:...` handle |
+| `0:46` | 17 real filtered NVIDIA OpenShell OCSF supervisor verdicts (`0` `SSH:OPEN` noise) |
+| `0:55` | Sanitized holiday receipt ledger, urgent return/cancel cutoffs, and `.ics` calendar export |
 
 ## How it works
 
