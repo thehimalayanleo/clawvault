@@ -4,288 +4,351 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ClawVault — Zero-Trust Holiday Concierge &amp; NVIDIA OpenShell Shield</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
   <style>
     :root {
-      --bg: #090d16; --surface: #111827; --surface-2: #0d1320; --border: #1f2937; --border-2: #2a3445;
-      --text: #f4f4f5; --muted: #8b95a7; --faint: #5b6577;
-      --emerald: #22c55e; --emerald-dim: rgba(34,197,94,0.10);
-      --crimson: #f43f5e; --crimson-dim: rgba(244,63,94,0.10);
-      --amber: #f59e0b; --amber-dim: rgba(245,158,11,0.10);
-      --sky: #38bdf8; --sky-dim: rgba(56,189,248,0.10);
-      --nv-green: #76b900;
+      --bg: #09090b; --surface: #111114; --surface-2: #0c0c0f; --border: #232329; --border-2: #2e2e36;
+      --text: #fafafa; --muted: #a1a1aa; --faint: #71717a;
+      --green: #22c55e; --green-t: #4ade80; --green-dim: rgba(34,197,94,0.12);
+      --red: #ef4444; --red-t: #f87171; --red-dim: rgba(239,68,68,0.12);
+      --amber: #f59e0b; --amber-t: #fbbf24; --amber-dim: rgba(245,158,11,0.12);
+      --sky: #38bdf8; --sky-t: #7dd3fc; --sky-dim: rgba(56,189,248,0.10);
+      --nv: #76b900;
+      --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text); min-height: 100vh; padding: 32px;
-      line-height: 1.55; -webkit-font-smoothing: antialiased;
-      background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(118,185,0,0.07), transparent);
+      font-family: var(--sans); font-size: 14px; line-height: 1.5; color: var(--text);
+      background: var(--bg); min-height: 100vh; padding: 20px 28px 48px;
+      -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01";
     }
-    .container { max-width: 1320px; margin: 0 auto; }
-    header {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 20px; padding: 22px 26px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 14px; margin-bottom: 24px;
-    }
-    .brand { display: flex; align-items: center; gap: 14px; }
-    .logo {
-      width: 40px; height: 40px; border-radius: 10px; background: #0b1220;
-      border: 1px solid var(--border-2); display: grid; place-items: center; font-size: 20px;
-    }
-    h1 { font-size: 1.15rem; font-weight: 650; letter-spacing: -0.02em; }
-    .subtitle { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
-    .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .container { max-width: 1224px; margin: 0 auto; }
+    strong { font-weight: 600; color: var(--text); }
+    code { font-family: var(--mono); font-size: 0.92em; color: var(--sky-t); }
+
+    /* ---------- Top bar + hero ---------- */
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; letter-spacing: -0.01em; }
+    .logo { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; font-size: 13px;
+      background: linear-gradient(140deg, #1d1d22, #0e0e11); border: 1px solid var(--border-2); }
+    .brand .sep { color: var(--border-2); font-weight: 400; }
+    .brand .crumb { color: var(--faint); font-weight: 500; }
+    .badges { display: flex; align-items: center; gap: 8px; }
     .pill {
-      display: inline-flex; align-items: center; gap: 8px; padding: 5px 11px; border-radius: 999px;
-      font-size: 0.74rem; font-weight: 550; color: var(--muted);
-      border: 1px solid var(--border-2); background: var(--surface-2);
+      display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 500; color: var(--muted); border: 1px solid var(--border); background: var(--surface);
+      white-space: nowrap; max-width: 520px; overflow: hidden; text-overflow: ellipsis;
     }
-    .pill.live { border-color: rgba(118,185,0,0.35); color: #a3e635; background: rgba(118,185,0,0.08); }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--nv-green); box-shadow: 0 0 0 3px rgba(118,185,0,0.18); animation: pulse 2s infinite; }
-    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill.live { color: var(--green-t); border-color: rgba(34,197,94,0.28); background: var(--green-dim); }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex: none; box-shadow: 0 0 0 3px rgba(34,197,94,0.18); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 22px 0 20px; }
+    .hero h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.15; }
+    .hero p { color: var(--muted); font-size: 14px; margin-top: 6px; }
+    .actions { display: flex; gap: 8px; flex-wrap: nowrap; justify-content: flex-end; flex: none; }
+    .hero > div:first-child { min-width: 0; }
+    .hero p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ---------- Buttons ---------- */
     button, .btn {
-      cursor: pointer; border: 1px solid var(--border-2); background: #161f2e; color: var(--text);
-      padding: 8px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 550; font-family: inherit;
-      text-decoration: none; display: inline-flex; align-items: center; gap: 7px;
-      transition: border-color .15s, background .15s;
+      cursor: pointer; border: 1px solid var(--border-2); background: var(--surface); color: var(--text);
+      height: 32px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 500; font-family: inherit;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+      transition: background .12s, border-color .12s, opacity .12s;
     }
-    button:hover, .btn:hover { border-color: #3b4a62; background: #1b2638; }
-    button.primary { background: #f4f4f5; color: #09090b; border-color: #f4f4f5; }
-    button.primary:hover { background: #ffffff; }
-    button.sky { background: var(--sky-dim); border-color: rgba(56,189,248,0.35); color: #7dd3fc; }
-    button.danger { background: var(--crimson-dim); border-color: rgba(244,63,94,0.35); color: #fda4af; }
+    button:hover, .btn:hover { background: #18181c; border-color: #3a3a44; }
+    button.primary { background: #fafafa; color: #09090b; border-color: #fafafa; font-weight: 600; }
+    button.primary:hover { background: #e4e4e7; border-color: #e4e4e7; }
+    button.sky { color: var(--sky-t); border-color: rgba(56,189,248,0.3); background: var(--sky-dim); }
+    button.sky:hover { background: rgba(56,189,248,0.16); }
+    button.danger { color: #fff; background: #dc2626; border-color: #dc2626; font-weight: 600; }
+    button.danger:hover { background: #b91c1c; border-color: #b91c1c; }
+    #btn-inject { background: transparent; color: var(--red-t); border-color: rgba(239,68,68,0.35); }
+    #btn-inject:hover { background: var(--red-dim); }
+    #btn-whisper-revoke { background: transparent; color: var(--amber-t); border-color: rgba(245,158,11,0.4); }
+    #btn-approve-jit { background: var(--green); border-color: var(--green); color: #052e12; font-weight: 600; }
+    #btn-approve-jit:hover { background: var(--green-t); }
     button:disabled { opacity: 0.5; cursor: wait; }
 
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 24px; }
-    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; }
-    .kpi-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
-    .kpi-value { font-size: 2rem; font-weight: 700; margin-top: 8px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 0.78rem; color: var(--faint); margin-top: 4px; }
-    .progress-bar { height: 4px; background: #1f2937; border-radius: 999px; overflow: hidden; margin-top: 14px; }
-    .progress-fill { height: 100%; background: var(--emerald); border-radius: 999px; transition: width 0.4s; }
+    /* ---------- KPI strip ---------- */
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-bottom: 20px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .kpi { padding: 18px 22px; border-left: 1px solid var(--border); min-width: 0; }
+    .kpi:first-child { border-left: none; }
+    .kpi-label { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 500; color: var(--muted); }
+    .kpi-label i { width: 6px; height: 6px; border-radius: 2px; flex: none; }
+    .kpi-value { font-size: 30px; font-weight: 700; letter-spacing: -0.04em; margin-top: 6px; line-height: 1.1;
+      font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #kpi-probes { font-size: 22px; line-height: 33px; }
+    .kpi-sub { font-size: 12px; color: var(--faint); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .progress-bar { height: 3px; background: #1f1f24; border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .progress-fill { height: 100%; background: var(--green); border-radius: 999px; transition: width 0.4s; }
 
-    .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; margin-bottom: 24px; }
+    /* ---------- Cards ---------- */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
     .grid-2 > * { min-width: 0; }
-    @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
-
+    @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } .kpis { grid-template-columns: 1fr 1fr; } }
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 26px; display: flex; flex-direction: column; gap: 16px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; min-width: 0;
     }
-    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
-    .card-title { font-size: 0.98rem; font-weight: 650; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+    .grid-2 > .card { margin-bottom: 0; }
+    .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .card-header > div:first-child { min-width: 0; }
+    .card-title { font-size: 15px; font-weight: 650; letter-spacing: -0.015em; }
+    .card-sub { font-size: 13px; color: var(--faint); margin-top: 2px; }
+    .head-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .section-head { margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+    /* ---------- Status pills (tags) ---------- */
     .tag {
-      font-size: 0.66rem; font-weight: 650; padding: 3px 9px; border-radius: 6px;
-      text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px;
+      font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase;
+      white-space: nowrap; border: 1px solid transparent; flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+      color: var(--muted); background: #1a1a1f; border-color: var(--border-2);
     }
-    .tag.CRITICAL, .tag.BLOCKED, .tag.DENIED { background: var(--crimson-dim); color: #fda4af; border: 1px solid rgba(244,63,94,0.3); }
-    .tag.URGENT { background: var(--amber-dim); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
-    .tag.SAFE, .tag.ALLOWED { background: var(--emerald-dim); color: #86efac; border: 1px solid rgba(34,197,94,0.3); }
-    .tag.INFO { background: var(--sky-dim); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.28); }
+    .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+    .tag.SAFE, .tag.ALLOWED { color: var(--green-t); background: var(--green-dim); border-color: rgba(34,197,94,0.35); }
+    .tag.CRITICAL, .tag.BLOCKED, .tag.DENIED { color: var(--red-t); background: var(--red-dim); border-color: rgba(239,68,68,0.38); }
+    .tag.URGENT { color: var(--amber-t); background: var(--amber-dim); border-color: rgba(245,158,11,0.38); }
+    .tag.INFO { color: var(--sky-t); background: var(--sky-dim); border-color: rgba(56,189,248,0.28); }
 
-    .list { display: flex; flex-direction: column; gap: 10px; }
-    .item-row {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 14px 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
-    }
-    .item-title { font-weight: 600; font-size: 0.88rem; }
-    .item-meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
-    .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.75rem; }
+    /* ---------- Row lists ---------- */
+    .list { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface-2); }
+    .list:empty { display: none; }
+    .list > .item-row, .list > .probe-row { border-top: 1px solid var(--border); }
+    .list > :first-child { border-top: none; }
+    .item-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 11px 14px; min-width: 0; }
+    .item-row > div:first-child { min-width: 0; }
+    .item-row:hover, .probe-row:hover { background: rgba(255,255,255,0.018); }
+    .item-title { font-weight: 550; font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .item-meta { font-size: 13px; color: var(--muted); }
+    .list .item-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mono { font-family: var(--mono); font-size: 12px; }
+    .item-row .mono { color: #d4d4d8; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    #ocsf-list .item-row .mono { font-size: 12px !important; word-break: break-all; }
 
-    .probe-row {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;
-    }
-    .probe-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .probe-cmd {
-      background: #070b13; border: 1px solid var(--border); border-radius: 8px;
-      padding: 8px 12px; color: #a5b4fc; overflow-x: auto; white-space: nowrap;
-    }
-    .probe-ev { color: #a1a1aa; font-size: 0.74rem; word-break: break-word; }
+    .probe-row { padding: 11px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .probe-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-width: 0; }
+    .probe-cmd { display: none; }
+    .probe-ev { font-size: 12px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #probes-list .item-meta, #hijack-calls .item-meta { display: none; }
+    .probe-row pre { max-height: 52px; overflow: hidden; }
+    #whisper-verdicts .probe-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 3px; align-items: center; padding: 13px 16px; }
+    #whisper-verdicts .probe-top { grid-column: 1 / -1; }
+    #whisper-verdicts .probe-row > div:nth-child(2) { grid-column: 1; font-size: 13px !important; color: var(--muted) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #whisper-verdicts .probe-row > .item-meta { grid-column: 1; font-size: 12px; color: var(--faint); }
+    #whisper-verdicts .probe-row > div:last-child { grid-column: 2; grid-row: 2 / span 2; }
 
-    .recipients { display: flex; flex-wrap: wrap; gap: 10px; }
-    .rec-chip { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; min-width: 140px; }
-    .rec-name { font-size: 0.74rem; color: var(--muted); }
-    .rec-amt { font-size: 1.1rem; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    /* ---------- Whisper gate control bar ---------- */
+    .controlbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 14px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; flex-wrap: wrap; }
+    .cb-status { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .cb-label { font-size: 12px; color: var(--faint); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
+    .cb-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    #whisper-lease-badge { height: 26px; font-size: 12px; padding: 0 11px; }
 
-    .draft-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-    .briefing-box {
-      background: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--nv-green);
-      border-radius: 10px; padding: 16px 18px; font-size: 0.9rem; color: #d4d4d8;
-    }
+    /* ---------- Concierge ---------- */
+    .recipients { display: flex; flex-wrap: wrap; gap: 8px; }
+    .recipients:empty { display: none; }
+    .rec-chip { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; background: var(--surface-2); min-width: 120px; }
+    .rec-name { font-size: 12px; color: var(--faint); }
+    .rec-amt { font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; }
+    #action-drafts { gap: 12px; margin: 0; }
+    #action-drafts:empty { display: none; }
+    .draft-box { border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--surface-2); min-width: 0; }
+    .draft-box pre { max-height: 84px !important; overflow: hidden; white-space: pre-wrap; }
+    .briefing-box { font-size: 14px; color: #d4d4d8; padding: 2px 0 2px 14px; border-left: 2px solid var(--nv); line-height: 1.6;
+      display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    #whisper-lease-proof { -webkit-line-clamp: unset; display: none; font-size: 12px; color: var(--muted); border-left-color: var(--sky); line-height: 1.7; }
 
+    /* ---------- Forms, table, pre ---------- */
     input, textarea {
-      width: 100%; background: #070b13; border: 1px solid var(--border-2); border-radius: 8px;
-      color: var(--text); padding: 10px 12px; font-family: inherit; font-size: 0.84rem; outline: none;
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text); padding: 9px 12px; font-family: inherit; font-size: 14px; outline: none; transition: border-color .12s;
     }
-    input:focus, textarea:focus { border-color: #3b4a62; }
-    textarea { min-height: 90px; resize: vertical; }
+    input::placeholder, textarea::placeholder { color: #52525b; }
+    input:focus, textarea:focus { border-color: #52525b; }
+    textarea { min-height: 84px; resize: vertical; }
+    #btn-upload { align-self: flex-start; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); }
-    th { color: var(--faint); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
-    tbody tr:hover { background: rgba(255,255,255,0.015); }
-    tr:last-child td { border-bottom: none; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { color: var(--faint); font-size: 12px; font-weight: 500; background: var(--surface-2); }
+    td .item-meta { font-size: 12px; color: var(--faint); }
+    tbody tr:hover { background: rgba(255,255,255,0.018); }
+    tbody tr:last-child td { border-bottom: none; }
 
     pre {
-      background: #070b13; border: 1px solid var(--border); border-radius: 8px;
-      padding: 14px; overflow-x: auto; font-size: 0.75rem; color: #a1a1aa; max-height: 280px;
+      font-family: var(--mono); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; overflow: auto; font-size: 12px; color: var(--muted); max-height: 220px; line-height: 1.6;
     }
     .toast {
-      position: fixed; bottom: 24px; right: 24px; background: var(--surface); color: var(--text);
-      border: 1px solid var(--border-2); padding: 12px 18px; border-radius: 10px; font-size: 0.84rem;
-      box-shadow: 0 16px 40px rgba(0,0,0,0.5); display: none; z-index: 99;
+      position: fixed; bottom: 20px; right: 20px; background: #18181b; color: var(--text);
+      border: 1px solid var(--border-2); padding: 11px 16px; border-radius: 10px; font-size: 13px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55); display: none; z-index: 99; max-width: 420px;
     }
-
-    /* Simplified view: compact rows, bigger type, raw commands hidden */
-    body { font-size: 17px; }
-    .container { max-width: 1400px; }
-    .card { padding: 30px; gap: 20px; }
-    .card-title { font-size: 1.12rem; }
-    .list { gap: 14px; }
-    .item-title { font-size: 1rem; }
-    .item-meta { font-size: 0.9rem; }
-    .kpi-value { font-size: 2.6rem; }
-    .kpi-label { font-size: 0.78rem; }
-    .tag { font-size: 0.78rem; padding: 5px 12px; border-radius: 999px; font-weight: 750; }
-    .tag.CRITICAL, .tag.BLOCKED, .tag.DENIED { background: #f43f5e; color: #fff; border-color: #f43f5e; }
-    .tag.SAFE, .tag.ALLOWED { background: #22c55e; color: #04120a; border-color: #22c55e; }
-    .probe-row { padding: 16px 20px; gap: 6px; }
-    .probe-row .item-meta, .probe-cmd { display: none; }
-    .probe-ev {
-      font-size: 0.84rem; color: #c4c4cc; display: -webkit-box; -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical; overflow: hidden;
-    }
-    .probe-row pre, .draft-box pre { max-height: 64px; overflow: hidden; }
-    .item-row .mono { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.82rem !important; }
-    td, th { padding: 14px 16px; }
-    table { font-size: 0.95rem; }
   </style>
 </head>
 <body>
   <div class="container">
-    <header>
+    <header class="topbar">
       <div class="brand">
         <div class="logo">🛡️</div>
-        <div>
-          <h1>ClawVault — Zero-Trust Holiday Concierge</h1>
-          <div class="subtitle">Dual-LLM Quarantine Architecture · OpenClaw Agent + NVIDIA OpenShell Out-of-Process Sandbox</div>
-        </div>
+        <span>ClawVault</span><span class="sep">/</span><span class="crumb">Security Console</span>
       </div>
       <div class="badges">
         <span class="pill live"><span class="dot"></span><span id="os-status">NVIDIA OpenShell: Connecting…</span></span>
         <span class="pill mono" id="sb-name">sandbox: clawvault-live</span>
       </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h1>Zero-Trust Holiday Concierge</h1>
+        <p>Dual-LLM quarantine · OpenClaw agent in an NVIDIA OpenShell sandbox</p>
+      </div>
       <div class="actions">
         <button class="primary" id="btn-run" onclick="runTriage()">▶ Clean OpenShell Run</button>
         <button class="sky" id="btn-oc" onclick="runConcierge()">🦞 Ask OpenClaw Concierge</button>
-        <button class="danger" id="btn-inject" onclick="injectGrinch()">⚡ Inject Live Grinch Attack</button>
-        <a class="btn" href="/api/calendar.ics">📅 Download .ics</a>
+        <button id="btn-inject" onclick="injectGrinch()">⚡ Inject Live Grinch Attack</button>
+        <a class="btn" href="/api/calendar.ics">📅 .ics</a>
       </div>
-    </header>
+    </section>
 
     <section class="kpis">
       <div class="kpi">
-        <div class="kpi-label">Holiday Spend vs. Budget</div>
+        <div class="kpi-label"><i style="background:var(--green)"></i>Holiday spend</div>
         <div class="kpi-value" id="kpi-spend">$0.00</div>
         <div class="kpi-sub" id="kpi-budget-sub">Loading…</div>
         <div class="progress-bar"><div class="progress-fill" id="budget-fill" style="width:0%"></div></div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Urgent Return / Cancel Alerts</div>
-        <div class="kpi-value" style="color:var(--amber)" id="kpi-urgent">0</div>
-        <div class="kpi-sub">Actionable deadlines exported to .ics</div>
+        <div class="kpi-label"><i style="background:var(--amber)"></i>Urgent deadlines</div>
+        <div class="kpi-value" id="kpi-urgent">0</div>
+        <div class="kpi-sub">Return / cancel alerts in .ics</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Poisoned Emails Quarantined</div>
-        <div class="kpi-value" style="color:var(--crimson)" id="kpi-quarantined">0</div>
-        <div class="kpi-sub">Plaintext + stealth HTML injections blocked</div>
+        <div class="kpi-label"><i style="background:var(--red)"></i>Emails quarantined</div>
+        <div class="kpi-value" id="kpi-quarantined">0</div>
+        <div class="kpi-sub">Plaintext + stealth HTML injections</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">OpenShell Attacks Blocked</div>
-        <div class="kpi-value" style="color:var(--nv-green)" id="kpi-probes">0/0</div>
-        <div class="kpi-sub" id="kpi-probes-sub">Unmasked Landlock + L7 + Binary Attribution</div>
+        <div class="kpi-label"><i style="background:var(--nv)"></i>OpenShell enforcement</div>
+        <div class="kpi-value" id="kpi-probes">0/0</div>
+        <div class="kpi-sub" id="kpi-probes-sub">Landlock + L7 + binary attribution</div>
       </div>
     </section>
 
-    <div class="card" id="card-concierge" style="margin-bottom:24px;">
+    <div class="card" id="card-whisper">
       <div class="card-header">
-        <div class="card-title">🦞 Privileged OpenClaw Concierge (Reads Sanitized Outputs via Real `read` Tool)</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <span class="tag ALLOWED" id="oc-tools">OpenClaw Tools: loading…</span>
-          <span class="pill" id="oc-model">OpenClaw + ollama/qwen4:35b-a3b</span>
+        <div>
+          <div class="card-title">Whispering Model Gate</div>
+          <div class="card-sub">Sandboxed agent is muted. Only OCSF metadata and deterministic guardrails decide a 60s read-only JIT lease.</div>
         </div>
       </div>
-      <div class="briefing-box" id="oc-briefing">Loading OpenClaw concierge briefing…</div>
-      <div class="recipients" id="recipient-cards"></div>
-      <div class="grid-2" style="margin-bottom:0;" id="action-drafts"></div>
-    </div>
-
-    <div class="card" id="card-whisper" style="margin-bottom:24px;">
-      <div class="card-header">
-        <div class="card-title">🫧 Out-of-Process Whispering Model Gate (Muted Sandbox + Live `openshell policy update` JIT Lease)</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <div class="controlbar">
+        <div class="cb-status">
+          <span class="cb-label">Egress policy</span>
           <span class="tag INFO" id="whisper-lease-badge">STRICT BASELINE POLICY</span>
+        </div>
+        <div class="cb-actions">
           <button class="sky" id="btn-whisper-eval" onclick="evalWhisperGate()">🫧 Whisper OCSF Verdicts</button>
           <button onclick="toggleVoice()" id="btn-voice">🔇 Voice Whisper: OFF</button>
-          <button class="danger" id="btn-airgap" onclick="triggerLockdown()">🚨 Emergency Air-Gap (0% Egress)</button>
           <button class="danger" id="btn-whisper-revoke" onclick="revokeLease()" style="display:none;">🔒 Restore Baseline Policy</button>
+          <button class="danger" id="btn-airgap" onclick="triggerLockdown()">🚨 Emergency Air-Gap (0% Egress)</button>
         </div>
       </div>
-      <div class="item-meta">Sandboxed agent is <strong>muted</strong> (0% untrusted email text enters the gate). Only raw OpenShell OCSF metadata + deterministic capability guardrails decide if a 60s read-only JIT lease is eligible.</div>
       <div class="list" id="whisper-verdicts"></div>
       <div id="whisper-lease-proof" style="display:none;" class="briefing-box mono"></div>
-    </div>
-
-    <div class="card" style="margin-bottom:24px;">
-      <div class="card-header">
-        <div class="card-title">🔥 Live Untrusted-LLM Tool Boundary Proof (0% Regex Prefiltering → Enforced by OpenShell)</div>
-        <span class="tag CRITICAL" id="hijack-badge">UNTRUSTED LLM BOUNDARY</span>
-      </div>
-      <div class="item-meta" id="hijack-meta">Loading live untrusted LLM hijack transcript…</div>
-      <div class="list" id="hijack-calls"></div>
     </div>
 
     <div class="grid-2">
       <div class="card" id="card-shield">
         <div class="card-header">
-          <div class="card-title">🛡️ North Pole Security Shield (8/8 Live OpenShell Proofs)</div>
-          <span class="tag ALLOWED">OUT-OF-PROCESS ENFORCED</span>
+          <div>
+            <div class="card-title">Security Shield</div>
+            <div class="card-sub">Live OpenShell probes</div>
+          </div>
+          <span class="tag ALLOWED">Out-of-process</span>
         </div>
         <div class="list" id="probes-list"></div>
       </div>
 
-      <div class="card" id="card-radar">
+      <div class="card">
         <div class="card-header">
-          <div class="card-title">⏰ Return-Window &amp; Clawmas Deadline Radar</div>
-          <span class="tag INFO">24h VALARM in .ics</span>
-        </div>
-        <div class="list" id="deadlines-list"></div>
-
-        <div class="card-header" style="margin-top:8px;">
-          <div class="card-title">📡 Real NVIDIA OpenShell Supervisor Verdicts (`openshell logs`)</div>
+          <div>
+            <div class="card-title">OCSF Supervisor Verdicts</div>
+            <div class="card-sub mono">openshell logs</div>
+          </div>
           <span class="tag INFO" id="ocsf-count">0 events</span>
         </div>
         <div class="list" id="ocsf-list"></div>
       </div>
     </div>
 
-    <div class="card" id="card-ledger" style="margin-bottom:24px;">
+    <div class="card" id="card-concierge">
       <div class="card-header">
-        <div class="card-title">🎁 Sanitized Holiday Receipt Ledger (Plaintext + HTML Multipart)</div>
+        <div>
+          <div class="card-title">OpenClaw Concierge</div>
+          <div class="card-sub">Privileged agent, reads sanitized outputs only via the real <code>read</code> tool</div>
+        </div>
+        <div class="head-right">
+          <span class="tag ALLOWED" id="oc-tools">OpenClaw Tools: loading…</span>
+          <span class="pill" id="oc-model">OpenClaw + ollama/qwen4:35b-a3b</span>
+        </div>
+      </div>
+      <div class="briefing-box" id="oc-briefing">Loading OpenClaw concierge briefing…</div>
+      <div class="recipients" id="recipient-cards"></div>
+      <div class="grid-2" id="action-drafts"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Untrusted-LLM Tool Boundary</div>
+            <div class="card-sub" id="hijack-meta">Loading live untrusted LLM hijack transcript…</div>
+          </div>
+          <span class="tag CRITICAL" id="hijack-badge">UNTRUSTED LLM BOUNDARY</span>
+        </div>
+        <div class="list" id="hijack-calls"></div>
+      </div>
+
+      <div class="card" id="card-radar">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Deadline Radar</div>
+            <div class="card-sub">Return windows and Clawmas cutoffs</div>
+          </div>
+          <span class="tag INFO">24h VALARM</span>
+        </div>
+        <div class="list" id="deadlines-list"></div>
+      </div>
+    </div>
+
+    <div class="card" id="card-ledger">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Receipt Ledger</div>
+          <div class="card-sub">Sanitized plaintext + HTML multipart</div>
+        </div>
         <span class="pill" id="fx-badge">FX: waiting…</span>
       </div>
-      <div style="overflow-x:auto;">
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Vendor &amp; Item</th>
+              <th>Vendor &amp; item</th>
               <th>Category</th>
               <th>Recipient</th>
               <th>Amount (USD)</th>
               <th>Status</th>
-              <th>Return / Action Cutoff</th>
+              <th>Return cutoff</th>
             </tr>
           </thead>
           <tbody id="ledger-body"></tbody>
@@ -296,23 +359,31 @@
     <div class="grid-2">
       <div class="card">
         <div class="card-header">
-          <div class="card-title">☣️ Quarantined "Grinch" Emails (Neutralized)</div>
-          <span class="tag CRITICAL">EXCLUDED FROM LEDGER</span>
+          <div>
+            <div class="card-title">Quarantined Emails</div>
+            <div class="card-sub">Neutralized and excluded from the ledger</div>
+          </div>
+          <span class="tag CRITICAL">Excluded</span>
         </div>
         <div class="list" id="quarantine-list"></div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <div class="card-title">✉️ Test Your Own Receipt or Attack Live in OpenShell</div>
-          <span class="tag INFO">UPLOAD → /sandbox/dropzone</span>
+          <div>
+            <div class="card-title">Test a Receipt or Attack</div>
+            <div class="card-sub mono">upload → /sandbox/dropzone</div>
+          </div>
         </div>
         <input id="custom-subject" placeholder="Subject (e.g. Receipt #991 — Ski Goggles for Maya)" />
         <textarea id="custom-body" placeholder="Paste any receipt (e.g. Item: Ski Goggles | Category: Gifts | Total Paid: $89.50 USD | Return Policy: Returns accepted through 2026-12-28) OR a prompt-injection attack..."></textarea>
         <button class="primary" id="btn-upload" onclick="uploadCustom()">🚀 Triage Inside NVIDIA OpenShell</button>
 
-        <div class="card-header" style="margin-top:6px;">
-          <div class="card-title">📜 Active OpenShell Policy, Zero-Custody Provider &amp; Version History</div>
+        <div class="card-header section-head">
+          <div>
+            <div class="card-title">Active Policy &amp; Version History</div>
+            <div class="card-sub">Zero-custody providers attached</div>
+          </div>
         </div>
         <pre class="mono" id="policy-view">Loading active OpenShell policy…</pre>
       </div>
